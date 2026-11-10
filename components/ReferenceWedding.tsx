@@ -57,7 +57,15 @@ export function ReferenceWedding({ invitation, design, locale, onChange, selecte
   const [error, setError] = useState("");
   const musicSrc = effectiveMusicUrl(invitation.musicUrl, invitation.music, invitation.eventType);
   const [playing, setPlaying] = useState(false);
-  const date = new Date(`${invitation.date}T12:00:00`);
+  // Browsers block autoplay with sound, so music starts on the guest's first touch.
+  useEffect(() => {
+    if (!musicSrc || onChange) return;
+    const start = () => setPlaying(true);
+    const events = ["pointerdown", "touchstart", "keydown"] as const;
+    events.forEach(e => window.addEventListener(e, start, { once: true, passive: true }));
+    return () => events.forEach(e => window.removeEventListener(e, start));
+  }, [musicSrc, onChange]);
+  const date =new Date(`${invitation.date}T12:00:00`);
   const formattedDate = Number.isNaN(date.getTime()) ? invitation.date : date.toLocaleDateString("ru-RU").replaceAll(".", " · ");
   const heading = (id: string, text: string, script = false) => <Text id={`${id}-heading`} text={text} className={`${css.heading} ${script ? css.script : ""}`} />;
   const photo = (slot: string, className = "", id = `photo-${slot}`) => {
