@@ -171,7 +171,8 @@ export function InvitationExperience({ invitation, locale, intro, variant, embed
 
   return <div ref={root} className={`${css.root} ${embedded ? css.embedded : ""}`} data-invitation-experience>
     {src && !yt && <audio ref={audio} src={src} loop={trimEnd == null} playsInline preload="auto" onCanPlay={() => { if (desired.current && audio.current?.paused) play(); }} onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { desired.current = false; setPlaying(false); setAudioError(true); }} />}
-    {yt && <div ref={youtubeHost} className={css.youtube} style={{ visibility: opened ? "visible" : "hidden" }} data-export-hide />}
+    {/* Плеер не прячем через visibility: скрытый плеер YouTube не стартует из клика по конверту. */}
+    {yt && <div ref={youtubeHost} className={css.youtube} data-export-hide />}
     {intro ? <EnvelopeIntro variant={variant} design={invitationEnvelopeDesign(invitation.copy)} colors={invitationEnvelopeColors(invitation.copy)} texts={invitationEnvelopeTexts(invitation.copy, locale)} names={invitation.names} date={invitation.date} locale={locale} embedded={embedded} onOpen={play} onOpened={reveal}>{children}</EnvelopeIntro> : children}
     {opened && <div className={css.controls} data-invitation-controls data-export-hide>
       {audioError && <span role="status" className={css.error}>{ru ? "Музыка недоступна" : "Музыка жеткиликсиз"}</span>}
