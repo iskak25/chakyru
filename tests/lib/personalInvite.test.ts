@@ -17,6 +17,8 @@ describe("personalizeText", () => {
   it("puts the name into the greeting", () => {
     expect(personalizeText("intro-title", "Дорогие родные и друзья!", "Айгерим", "ru")).toBe("Дорогой(ая) Айгерим!");
     expect(personalizeText("intro-title", "x", "Айгерим", "ky")).toBe("Урматтуу Айгерим!");
+    expect(personalizeText("intro-heading", "Родные и близкие", "Айгерим", "ru")).toBe("Дорогой(ая) Айгерим!");
+    expect(personalizeText("hero-greeting", "x", "Айгерим | директор", "ky")).toBe("Урматтуу Айгерим!");
   });
   it("switches the message to the singular", () => {
     expect(personalizeText("message", "Приглашаем вас на её кыз узатуу. Ждём Вас, ваши близкие!", "А", "ru")).toBe("Приглашаем тебя на её кыз узатуу. Ждём Тебя, твои близкие!");

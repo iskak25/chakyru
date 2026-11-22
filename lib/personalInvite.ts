@@ -30,6 +30,8 @@ function swapWords(text: string, forms: Record<string, string>): string {
   });
 }
 
+const GREETING_PARTS = new Set(["intro-title", "intro-heading", "hero-greeting"]);
+
 /** Текст приглашения для конкретного гостя: имя в приветствии, обращение в единственном числе. */
 export function personalizeText(partId: string, value: string, guestName: string, locale: string): string {
   if (!guestName) return value;
@@ -37,7 +39,11 @@ export function personalizeText(partId: string, value: string, guestName: string
   // Именное поздравление: в ссылке «Имя | должность» — имя и должность сотрудника.
   if (partId === "to-name") return guestName.split("|")[0].trim() || value;
   if (partId === "to-role") return guestName.split("|")[1]?.trim() || value;
-  if (partId === "intro-title") return ru ? `Дорогой(ая) ${guestName}!` : `Урматтуу ${guestName}!`;
+  // Приветствие у разных шаблонов лежит в разных блоках: intro-title, intro-heading (эталонные свадьбы), hero-greeting (коллекции).
+  if (GREETING_PARTS.has(partId)) {
+    const first = guestName.split("|")[0].trim() || guestName;
+    return ru ? `Дорогой(ая) ${first}!` : `Урматтуу ${first}!`;
+  }
   if (partId === "message") return swapWords(value, ru ? RU_FORMS : KY_FORMS);
   return value;
 }
