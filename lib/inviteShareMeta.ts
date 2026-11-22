@@ -1,4 +1,5 @@
 import { getDict } from "./i18n";
+import { ownerEventTitle } from "./eventTitle";
 import { allTemplatePhotoSets } from "./templatePhotos";
 import { getCollectionDesign } from "./collectionTemplates";
 import { eventArt } from "./eventArt";
@@ -59,7 +60,7 @@ const CONGRATS = new Set(["corp-energy", "corp-police"]);
 /** Заголовок, описание и картинка для превью ссылки (WhatsApp, Telegram, Facebook). */
 export function inviteShareMeta(inv: Invitation): { title: string; description: string; image: string } {
   const events = getDict("ky").events as Record<string, string>;
-  const kind = inv.copy?.eventTitle?.trim() || TEMPLATE_KIND[inv.templateId] || events[inv.eventType] || "Той";
+  const kind = ownerEventTitle(inv.copy) || TEMPLATE_KIND[inv.templateId] || events[inv.eventType] || "Той";
   const date = shortInviteDate(inv.date);
   const title = date ? `${kind} — ${date}` : kind;
   const venue = inv.venue?.trim() ?? "";

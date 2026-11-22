@@ -1,5 +1,6 @@
 import type { EventType, Invitation } from "./types";
 import { eventExamples } from "./collectionTemplates";
+import { ownerEventTitle } from "./eventTitle";
 
 const EVENT_PHRASE_KY: Record<EventType, string> = {
   toi: "тоюбузга",
@@ -46,7 +47,7 @@ type ShareInvitationInfo = Pick<Invitation, "eventType" | "names" | "date" | "ti
 
 /** Название торжества, которое владелец вписал в приглашение («Үйлөнүү той»), важнее типа шаблона: шаблон кыз узатуу может быть выбран под свадьбу. */
 function eventTypeOf(invitation: ShareInvitationInfo): EventType {
-  const title = invitation.copy?.eventTitle?.trim().toLowerCase();
+  const title = ownerEventTitle(invitation.copy).toLowerCase();
   if (!title) return invitation.eventType;
   const match = Object.entries(eventExamples).find(([, example]) => example.title.some(name => name.toLowerCase() === title));
   return (match?.[0] as EventType | undefined) ?? invitation.eventType;
