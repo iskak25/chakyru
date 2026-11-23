@@ -36,9 +36,9 @@ export function templateCoverSource(inv: Pick<Invitation, "templateId" | "copy">
   return set ? templateImageSource(set.hero) : "";
 }
 
-/** Откуда брать обложку: своя обложка → главное фото → картинка самого шаблона. Чужой «шаблон по умолчанию» не подставляем: лучше общая карточка сайта. */
+/** Откуда брать обложку: главное фото → своя обложка → картинка самого шаблона (тот же порядок, что на странице приглашения). Чужой «шаблон по умолчанию» не подставляем: лучше общая карточка сайта. */
 export function inviteCoverSource(inv: Invitation): string {
-  return inv.coverImage || inv.gallery?.hero || templateCoverSource(inv);
+  return inv.gallery?.hero || inv.coverImage || templateCoverSource(inv);
 }
 
 /** Цвета шаблона для карточки превью, когда у него нет растровой картинки. */
