@@ -93,9 +93,22 @@ export function EnvelopeIntro({ variant, design = "classic", colors, texts = {},
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReduced(reduce);
     setStage("opening");
-    timers.current.push(setTimeout(() => setStage("revealing"), reduce ? ENVELOPE_TIMING.reducedReveal : ENVELOPE_TIMING.reveal));
-    timers.current.push(setTimeout(() => { setStage("open"); onOpened?.(); }, reduce ? ENVELOPE_TIMING.reducedComplete : ENVELOPE_TIMING.complete));
   }
+
+  // Таймеры привязаны к стадии: если эффекты перезапустились (подгрузка контента, Strict Mode),
+  // следующий шаг армируется заново, а не теряется вместе с очищенным таймером.
+  const onOpenedRef = useRef(onOpened);
+  onOpenedRef.current = onOpened;
+  useEffect(() => {
+    if (stage !== "opening" && stage !== "revealing") return;
+    const reveal = reduced ? ENVELOPE_TIMING.reducedReveal : ENVELOPE_TIMING.reveal;
+    const complete = reduced ? ENVELOPE_TIMING.reducedComplete : ENVELOPE_TIMING.complete;
+    const timer = setTimeout(
+      () => { if (stage === "opening") setStage("revealing"); else { setStage("open"); onOpenedRef.current?.(); } },
+      stage === "opening" ? reveal : complete - reveal,
+    );
+    return () => clearTimeout(timer);
+  }, [stage, reduced]);
 
   return <div className={`${css.experience} ${embedded ? css.embedded : ""}`} style={variables} data-envelope-experience={variant}>
     {(stage === "revealing" || stage === "open") && <div ref={content} tabIndex={-1} aria-label={title} inert={active} className={`${css.content} ${stage === "revealing" ? css.contentEntering : ""}`}>{children}</div>}
