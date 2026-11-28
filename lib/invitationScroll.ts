@@ -1,4 +1,4 @@
-export const INVITATION_SCROLL_SPEED = 18;
+export const INVITATION_SCROLL_SPEED = 54;
 
 /** Frame-rate independent scrolling; preserve fractional pixels on slow devices. */
 export function startInvitationScroll(options: {

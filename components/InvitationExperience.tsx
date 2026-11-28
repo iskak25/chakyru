@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, Pause, Volume2, VolumeX } from "lucide-react";
+import { Volume2, VolumeX } from "lucide-react";
 import type { Invitation } from "@/lib/types";
 import { invitationEnvelopeColors, invitationEnvelopeTexts, invitationEnvelopeDesign, type EnvelopeVariant } from "@/lib/envelopes";
 import { effectiveMusicUrl, youtubeId } from "@/lib/music";
@@ -179,9 +179,6 @@ export function InvitationExperience({ invitation, locale, intro, variant, embed
       {src && <button type="button" onClick={playing ? pause : play} aria-pressed={playing} aria-label={playing ? (ru ? "Выключить музыку" : "Музыканы өчүрүү") : (ru ? "Включить музыку" : "Музыканы күйгүзүү")} title={playing ? (ru ? "Выключить музыку" : "Музыканы өчүрүү") : (ru ? "Включить музыку" : "Музыканы күйгүзүү")}>
         {playing ? <Volume2 size={18} /> : <VolumeX size={18} />}
       </button>}
-      <button type="button" onClick={() => setScrolling(value => !value)} aria-pressed={scrolling} aria-label={scrolling ? (ru ? "Остановить прокрутку" : "Жылдырууну токтотуу") : (ru ? "Продолжить прокрутку" : "Жылдырууну улантуу")} title={scrolling ? (ru ? "Остановить прокрутку" : "Жылдырууну токтотуу") : (ru ? "Продолжить прокрутку" : "Жылдырууну улантуу")}>
-        {scrolling ? <Pause size={18} /> : <ArrowDown size={18} />}
-      </button>
     </div>}
   </div>;
 }
