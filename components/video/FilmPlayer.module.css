@@ -1,0 +1,8 @@
+.player { display:flex; flex-direction:column; gap:12px; width:100%; max-width:360px; margin:0 auto; }
+.phone { padding:8px; border-radius:36px; background:#16110f; box-shadow:0 10px 40px #0004; }
+.canvas { display:block; width:100%; height:auto; aspect-ratio:9/16; border-radius:28px; background:#000; }
+.bar { display:flex; align-items:center; gap:10px; }
+.bar button { display:grid; place-items:center; flex:none; width:40px; height:40px; border:1px solid #0002; border-radius:50%; background:#fff; color:#27221e; cursor:pointer; }
+.bar button:focus-visible { outline:2px solid #b38b4d; outline-offset:2px; }
+.bar input[type="range"] { flex:1; min-width:0; accent-color:#b38b4d; }
+.time { flex:none; font:12px/1 ui-monospace,monospace; color:#6d625a; }
