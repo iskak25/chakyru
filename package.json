@@ -8,6 +8,8 @@
     "start": "next start",
     "test": "vitest run",
     "test:watch": "vitest",
+    "video:studio": "remotion studio remotion/index.ts",
+    "video:render": "remotion render remotion/index.ts InvitationVideo out/invitation.mp4",
     "migrate:commerce": "npx --yes tsx --env-file=.env.local scripts/migrate-chakyru-data.ts",
     "verify:commerce": "npx --yes tsx scripts/verify-commerce.ts",
     "verify:pro": "node scripts/verify-pro-access.cjs",
@@ -16,6 +18,12 @@
   "dependencies": {
     "@mancho.devs/authorizer": "^2.12.8",
     "@opentelemetry/api": "^1.9.1",
+    "@remotion/bundler": "4.0.548",
+    "@remotion/cli": "4.0.548",
+    "@remotion/layout-utils": "4.0.548",
+    "@remotion/player": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "@remotion/transitions": "4.0.548",
     "firebase": "^12.18.0",
     "firebase-admin": "^14.3.0",
     "html-to-image": "^1.11.13",
@@ -24,8 +32,10 @@
     "next": "16.3.2",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "remotion": "4.0.548",
     "sharp": "^0.35.5",
-    "vaul": "^1.1.2"
+    "vaul": "^1.1.2",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@stagewise/toolbar": "^0.6.3",

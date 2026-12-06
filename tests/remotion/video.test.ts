@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import { monthGrid } from "../../remotion/calendar";
+import { designFor } from "../../remotion/designs";
+import { fromInvitation } from "../../remotion/fromInvitation";
+import { splitNames } from "../../remotion/names";
+import { FPS, TRANSITION_FRAMES, planScenes } from "../../remotion/plan";
+import { demoProps, videoPropsSchema } from "../../remotion/props";
+import type { Invitation } from "../../lib/types";
+
+describe("splitNames", () => {
+  it.each([
+    ["Айбек & Айгерим", "Айбек", "Айгерим"],
+    ["Бекзат жана Эркайым", "Бекзат", "Эркайым"],
+    ["Нурлан менен Аида", "Нурлан", "Аида"],
+    ["Игорь и Анна", "Игорь", "Анна"],
+    ["Өмүрбек + Үмүт", "Өмүрбек", "Үмүт"],
+  ])("%s", (input, a, b) => expect(splitNames(input)).toEqual({ first: a, second: b }));
+  it("одно имя", () => expect(splitNames("Анель")).toEqual({ first: "Анель", second: undefined }));
+});
+
+describe("planScenes", () => {
+  const design = designFor(demoProps.designId);
+  it("длительность = сумма сцен минус перекрытия, фото добавляют сцены", () => {
+    const plan = planScenes(demoProps, design.order, design.durations);
+    expect(plan.scenes.filter(s => s.key === "photo")).toHaveLength(3);
+    const sum = plan.scenes.reduce((n, s) => n + s.frames, 0);
+    expect(plan.totalFrames).toBe(sum - (plan.scenes.length - 1) * TRANSITION_FRAMES);
+    expect(plan.totalFrames / FPS).toBeLessThanOrEqual(45);
+  });
+  it("без фото и места эти сцены пропускаются", () => {
+    const plan = planScenes({ ...demoProps, photos: [], venue: undefined, address: undefined }, design.order, design.durations);
+    expect(plan.scenes.map(s => s.key)).toEqual(["envelope", "hero", "text", "calendar", "final"]);
+  });
+  it("пять фото не выходят за 45 с", () => {
+    const plan = planScenes({ ...demoProps, photos: Array(5).fill("/a.webp") }, design.order, design.durations);
+    expect(plan.totalFrames / FPS).toBeLessThanOrEqual(45);
+  });
+});
+
+describe("monthGrid", () => {
+  it("июнь 2027: 1 июня — вторник", () => {
+    const g = monthGrid("2027-06-12");
+    expect(g.cells.indexOf(1)).toBe(1);
+    expect(g.cells.filter(Boolean)).toHaveLength(30);
+    expect(g.cells.length % 7).toBe(0);
+  });
+});
+
+describe("fromInvitation", () => {
+  const base = { id: "x", templateId: "collection-kyz-lily-frame", eventType: "wedding", names: "Айбек & Айгерим", date: "2027-06-12", time: "18:00", venue: "Зал", address: "ул. 1", city: "Бишкек", language: "ky", music: true, musicUrl: "https://www.youtube.com/watch?v=abcdefghijk", gallery: { hero: "/images/a.webp", c1: "data:image/png;base64,xx", c0: "https://x/y.jpg" } } as unknown as Invitation;
+  it("делит имена, берёт фото по порядку, отбрасывает data: и YouTube", () => {
+    const p = fromInvitation(base, { watermark: true });
+    expect(p.names).toMatchObject({ groom: "Айбек", bride: "Айгерим" });
+    expect(p.photos).toEqual(["/images/a.webp", "https://x/y.jpg"]);
+    expect(p.music).toBeNull();
+    expect(p.address).toBe("ул. 1, Бишкек");
+    expect(videoPropsSchema.safeParse(p).success).toBe(true);
+  });
+  it("кыз узатуу — одно имя", () => {
+    const p = fromInvitation({ ...base, eventType: "kyz", names: "Анель" }, { watermark: false });
+    expect(p.names.name).toBe("Анель");
+    expect(p.kind).toBe("kyz-uzatuu");
+    expect(p.watermark).toBe(false);
+  });
+});
+
+describe("designFor", () => {
+  it("для неизвестного шаблона — дизайн по умолчанию", () => expect(designFor("pin-whatever").frame).toBe("plain"));
+  it("для lily-frame — своя рамка", () => expect(designFor("collection-kyz-lily-frame").frame).toBe("mirror"));
+});
