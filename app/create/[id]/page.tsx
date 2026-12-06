@@ -318,12 +318,12 @@ function EditorPageInner() {
         onReset={resetTemplate}
         onHelp={() => setTourOpen(true)}
         onPay={paid ? undefined : () => void payNow()}
-        actions={isSite && paid ? [
+        actions={[...(isSite && paid ? [
           { key: "copy", label: locale === "ru" ? "Поделиться ссылкой" : "Шилтемени бөлүшүү", onClick: () => { setSharePersonal(false); void openPublished(true); }, disabled: publishing },
           { key: "personal", label: locale === "ru" ? "Именное приглашение" : "Жеке чакыруу", onClick: () => { setSharePersonal(true); setShareOpen(true); } },
           { key: "edit", label: t.editor.share, onClick: () => void copyEditLink(), disabled: editLinkBusy },
           { key: "guest", label: t.editor.openGuest, onClick: () => void openPublished(false), disabled: publishing },
-        ] : undefined}
+        ] : []), { key: "video", label: locale === "ru" ? "Сделать видео" : "Видео жасоо", onClick: () => router.push(`/video/${params.id}`) }]}
         busy={publishing || saving}
       />
       <div className="editor-page flex min-h-[calc(100vh-4rem)] pb-20 lg:pb-0">
