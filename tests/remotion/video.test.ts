@@ -101,3 +101,17 @@ describe("fromInvitation: виды тоя", () => {
     expect(fromInvitation(make({ musicUrl: "https://a/b.mp3", music: false }), { watermark: true }).music).toBeNull();
   });
 });
+
+describe("hashVideoProps", () => {
+  it("не зависит от параметров подписи ссылок и порядка ключей", async () => {
+    const { hashVideoProps } = await import("../../remotion/hash");
+    const a = { ...demoProps, photos: ["https://s/x.jpg?token=1"] };
+    const b = { ...demoProps, photos: ["https://s/x.jpg?token=2"] };
+    expect(hashVideoProps(a)).toBe(hashVideoProps(b));
+  });
+  it("меняется при смене данных и знака", async () => {
+    const { hashVideoProps } = await import("../../remotion/hash");
+    expect(hashVideoProps(demoProps)).not.toBe(hashVideoProps({ ...demoProps, venue: "Другое" }));
+    expect(hashVideoProps(demoProps)).not.toBe(hashVideoProps({ ...demoProps, watermark: false }));
+  });
+});

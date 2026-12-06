@@ -9,6 +9,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "video:studio": "remotion studio remotion/index.ts",
+    "video:worker": "npx --yes tsx --env-file=.env.local render-worker/worker.ts",
+    "video:try": "npx --yes tsx render-worker/try-render.ts",
     "video:render": "remotion render remotion/index.ts InvitationVideo out/invitation.mp4",
     "migrate:commerce": "npx --yes tsx --env-file=.env.local scripts/migrate-chakyru-data.ts",
     "verify:commerce": "npx --yes tsx scripts/verify-commerce.ts",
