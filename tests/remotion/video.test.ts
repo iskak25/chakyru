@@ -68,3 +68,36 @@ describe("designFor", () => {
   it("для неизвестного шаблона — дизайн по умолчанию", () => expect(designFor("pin-whatever").frame).toBe("plain"));
   it("для lily-frame — своя рамка", () => expect(designFor("collection-kyz-lily-frame").frame).toBe("mirror"));
 });
+
+describe("fromInvitation: виды тоя", () => {
+  const make = (over: Record<string, unknown>) => ({ id: "x", templateId: "t", eventType: "wedding", names: "Анель", date: "2027-06-12", language: "ru", gallery: {}, ...over }) as unknown as Invitation;
+  it("свадьба с одним именем — без невесты и «&»", () => {
+    const p = fromInvitation(make({ names: "Айбек" }), { watermark: true });
+    expect(p.names).toEqual({ name: "Айбек" });
+    expect(videoPropsSchema.safeParse(p).success).toBe(true);
+  });
+  it("юбилей: имя и возраст", () => {
+    const p = fromInvitation(make({ eventType: "anniversary", copy: { "collection-age": "60" } }), { watermark: true });
+    expect(p.kind).toBe("jubilee");
+    expect(p.names).toMatchObject({ name: "Анель", age: 60 });
+  });
+  it("возраст вне диапазона отбрасывается", () => {
+    expect(fromInvitation(make({ eventType: "anniversary", copy: { "collection-age": "900" } }), { watermark: true }).names.age).toBeUndefined();
+  });
+  it.each([["beshik", "beshik"], ["tushoo", "tushoo"], ["birthday", "birthday"], ["corporate", "other"]])("%s → %s", (type, kind) => {
+    expect(fromInvitation(make({ eventType: type }), { watermark: true }).kind).toBe(kind);
+  });
+  it("приветствие и цвет конверта из copy; язык ru", () => {
+    const p = fromInvitation(make({ copy: { "hero-greeting": " Привет! ", "envelope.design": "floral", "envelope.color.paper": "#112233" } }), { watermark: false });
+    expect(p.greeting).toBe("Привет!");
+    expect(p.envelope).toEqual({ design: "floral", color: "#112233" });
+    expect(p.lang).toBe("ru");
+  });
+  it("музыка-файл с относительным путём получает origin", () => {
+    const p = fromInvitation(make({ musicUrl: "/audio/x.mp3", music: true }), { watermark: true, origin: "https://toichakyru.com/" });
+    expect(p.music?.url).toBe("https://toichakyru.com/audio/x.mp3");
+  });
+  it("music выключена — тишина", () => {
+    expect(fromInvitation(make({ musicUrl: "https://a/b.mp3", music: false }), { watermark: true }).music).toBeNull();
+  });
+});
