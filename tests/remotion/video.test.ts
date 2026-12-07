@@ -128,3 +128,20 @@ describe("лимит чистых сборок", () => {
     expect(cleanLimitReached([clean, clean, clean, { clean: false, status: "done" }])).toBe(false);
   });
 });
+
+describe("дизайн по умолчанию из направления шаблона", () => {
+  it("светлый шаблон получает декор и палитру сайта", () => {
+    const design = designFor("collection-kyz-rose-terrace");
+    expect(design.paper).toBe("#f4d2d0");
+    expect(design.decor).toBe("/images/template-restored/rose-flowers.webp");
+  });
+  it("тёмный шаблон — без декора, конверт тёмный", () => {
+    const design = designFor("collection-kyz-silk-fold");
+    expect(design.decor).toBeUndefined();
+    expect(design.envelope).toBe("midnight");
+  });
+  it("каждое направление сайта даёт дизайн с существующим цветом", async () => {
+    const { kyzRedesign } = await import("../../lib/kyzRedesign");
+    for (const slug of Object.keys(kyzRedesign)) expect(designFor(`collection-kyz-${slug}`).paper).toMatch(/^#[0-9a-f]{6}$/i);
+  });
+});
