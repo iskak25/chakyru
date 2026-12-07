@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Check, Cloud, Pause, Play, Search, Smartphone, Trash2, X } from "lucide-react";
-import { formatDuration, loadAudioDuration, musicLabel, ONLINE_TRACKS, searchOnlineMusic, youtubeId, type SearchTrack } from "@/lib/music";
+import { formatDuration, loadAudioDuration, musicLabel, ONLINE_TRACKS, searchOnlineMusic, SUGGESTED_SONGS, youtubeId, type SearchTrack } from "@/lib/music";
 import { uploadInvitationAudio } from "@/lib/uploadAudio";
 import { loadYoutubePlayer, type YoutubePlayer } from "@/lib/youtubePlayer";
 import type { EventType } from "@/lib/types";
@@ -553,6 +553,18 @@ export function MusicPicker({
               {locale === "ru" ? "Ничего не найдено." : "Эч нерсе табылган жок."}
             </p>
           ) : null}
+          {searching ? null : SUGGESTED_SONGS.filter((set) => !eventType || set.events.includes(eventType)).map((set) => (
+            <div key={set.group.ru}>
+              <p className="mb-1 text-[11px] text-ink-soft">{locale === "ru" ? set.group.ru : set.group.ky}</p>
+              <div className="flex flex-wrap gap-1">
+                {set.songs.map((song) => (
+                  <button key={song} type="button" onClick={() => setQuery(song)} className="rounded-full border border-ink/10 px-2 py-1 text-[11px] hover:bg-black/5">
+                    {song}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
           <div className="max-h-64 space-y-1 overflow-y-auto">
             {searching ? null : [...ONLINE_TRACKS].sort((a, b) => Number(!!eventType && !!b.events?.includes(eventType)) - Number(!!eventType && !!a.events?.includes(eventType))).map((track) => {
               const on = value === track.url;

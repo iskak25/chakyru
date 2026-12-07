@@ -78,6 +78,12 @@ export const ONLINE_TRACKS: { id: string; ky: string; ru: string; url: string; s
   { id: "elgar-salut", ky: "Элгар · Махабат салам", ru: "Элгар · Приветствие любви", url: wikiMp3("7/7c", "Edward_Elgar_-_Salut_d'amour,_Op._12_-_Emanuel_Salvador_and_Pau_Casan_(2011).ogg"), events: ["wedding", "anniversary"] },
 ];
 
+/** Подсказки для поиска: названия песен, файлов у нас нет. Нажатие подставляет название в поиск. */
+export const SUGGESTED_SONGS: { group: { ky: string; ru: string }; events: EventType[]; songs: string[] }[] = [
+  { group: { ky: "Үйлөнүү тою үчүн", ru: "Для свадьбы" }, events: ["wedding", "toi"], songs: ["Perfect", "A Thousand Years", "All of Me", "Marry You", "Until I Found You", "Пьяное солнце", "Моя любовь", "Сен менин бакытымсың", "Айдай сулуу"] },
+  { group: { ky: "Кыз узатуу үчүн", ru: "Для кыз узатуу" }, events: ["kyz"], songs: ["Кыз узатуу", "Кызым", "Апа", "Кызым сага айтам", "Доченька", "Slipping Through My Fingers", "Never Grow Up"] },
+];
+
 export const DEFAULT_MUSIC_URL = ONLINE_TRACKS[0].url;
 
 export function defaultMusicForEvent(event: EventType = "wedding") {
