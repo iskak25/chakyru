@@ -442,6 +442,13 @@ function EditorPageInner() {
                   >
                     {t.editor.share}
                   </button> : null}
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/video/${params.id}`)}
+                    className="h-10 rounded-[12px] border border-[var(--line)] px-4 text-[11px] uppercase tracking-[0.12em]"
+                  >
+                    {locale === "ru" ? "Сделать видео" : "Видео жасоо"}
+                  </button>
                   {editLinkNote ? <p role="status" className="w-full text-xs text-ink-soft">{editLinkNote}</p> : null}
                   <button
                     type="button"
