@@ -1,8 +1,8 @@
 import { Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { envelopeVariants } from "../../lib/envelopes";
 import { monthGrid } from "../calendar";
 import { DATE_LABEL, KIND_TITLE, MONTHS, PLACE_LABEL, WAITING, WEEKDAYS, bodyOf, greetingOf, pick } from "../copy";
 import { SCRIPT } from "../fonts";
+import { EnvelopeScene } from "./envelope";
 import { Lines, Names, Photo, Stage, assetSrc, fitSize, reveal, type SceneProps } from "./kit";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -17,32 +17,6 @@ function Decor({ src, frame }: { src?: string; frame: number }) {
   if (!src) return null;
   const fade = "linear-gradient(to bottom, transparent, #000 38%)";
   return <Img src={assetSrc(src)} style={{ position: "absolute", left: 0, right: 0, bottom: 0, width: "100%", height: 560, objectFit: "cover", objectPosition: "50% 100%", WebkitMaskImage: fade, maskImage: fade, ...reveal(frame, 14, 30, 60) }} />;
-}
-
-/** Конверт открывается: клапан откидывается, письмо поднимается, печать гаснет. */
-export function EnvelopeScene({ props, design, frames }: SceneProps) {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const colors = envelopeVariants[design.envelope];
-  const paper = props.envelope?.color ?? colors.paper;
-  const open = spring({ frame: frame - 20, fps, config: { damping: 200 }, durationInFrames: 40 });
-  const flap = interpolate(open, [0, 1], [0, 180]);
-  const letter = interpolate(open, [0, 1], [0, -380]);
-  const fadeOut = interpolate(frame, [frames - 14, frames], [1, 0], clamp);
-  const W = 760, H = 520;
-  return (
-    <Stage design={{ ...design, background: colors.background }}>
-      <div style={{ position: "absolute", left: (1080 - W) / 2, top: 760, width: W, height: H, opacity: fadeOut, perspective: 1800, ...reveal(frame, 0, 16, 60) }}>
-        <div style={{ position: "absolute", inset: 0, background: colors.shade, borderRadius: 10 }} />
-        <div style={{ position: "absolute", left: 40, right: 40, bottom: 20, height: H - 60, background: colors.light, borderRadius: 6, transform: `translateY(${letter}px)`, display: "grid", placeItems: "center", boxShadow: "0 6px 18px #0002" }}>
-          <div style={{ fontFamily: SCRIPT, fontSize: 64, color: colors.ink === "#f4e5c7" ? "#5a4a3a" : design.ink }}>{pick(props.lang, KIND_TITLE[props.kind])[0]}</div>
-        </div>
-        <div style={{ position: "absolute", inset: 0, background: paper, borderRadius: 10, clipPath: "polygon(0 100%, 50% 38%, 100% 100%, 100% 100%, 0 100%)", boxShadow: "0 10px 30px #0003" }} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: H * 0.62, transformOrigin: "50% 0", transform: `rotateX(${flap}deg)`, background: colors.light, clipPath: "polygon(0 0, 100% 0, 50% 100%)", backfaceVisibility: "hidden", filter: "drop-shadow(0 4px 6px #0003)", zIndex: flap > 90 ? 0 : 3 }} />
-        <div style={{ position: "absolute", left: W / 2 - 46, top: H * 0.62 - 56, width: 92, height: 92, borderRadius: "50%", background: colors.seal, opacity: interpolate(open, [0, 0.25], [1, 0], clamp), boxShadow: "inset 0 -4px 8px #0004", zIndex: 4 }} />
-      </div>
-    </Stage>
-  );
 }
 
 /** Обложка: двойная овальная рамка с именами, надпись о событии. */
@@ -172,4 +146,5 @@ export function formatDate(props: SceneProps["props"]): string {
   return props.lang === "ru" ? `${d} ${months[m - 1]} ${y}` : `${y}-жыл, ${d}-${ky[m - 1]}`;
 }
 
+export { EnvelopeScene };
 export const SCENES = { envelope: EnvelopeScene, hero: HeroScene, text: TextScene, photo: PhotoScene, calendar: CalendarScene, venue: VenueScene, final: FinalScene } as const;

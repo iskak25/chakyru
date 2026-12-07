@@ -7,6 +7,7 @@ const FACES: [string, string, FontFaceDescriptors][] = [
   ["VideoSerif", "video-fonts/CormorantGaramond-wght.woff2", { weight: "400 700", style: "normal" }],
   ["VideoSerif", "video-fonts/CormorantGaramond-Italic-wght.woff2", { weight: "400 700", style: "italic" }],
   ["VideoScript", "video-fonts/MarckScript-Regular.woff2", { weight: "400", style: "normal" }],
+  ["VideoManrope", "video-fonts/Manrope-wght.woff2", { weight: "200 800", style: "normal" }],
 ];
 
 let started: Promise<void> | null = null;

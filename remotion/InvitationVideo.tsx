@@ -2,9 +2,10 @@ import { AbsoluteFill, Audio, interpolate, staticFile, useVideoConfig } from "re
 import { TransitionSeries } from "@remotion/transitions";
 import { designFor } from "./designs";
 import { loadVideoFonts } from "./fonts";
-import { planScenes } from "./plan";
+import { planVideo } from "./plan";
 import type { VideoProps } from "./props";
 import { SCENES } from "./scenes";
+import { CalendarPageScene, DetailsScene, IntroScene, LocationScene, PageHeroScene, ProgrammeScene, RsvpScene } from "./scenes/page";
 import { presentationFor, transitionTiming } from "./transitions";
 
 const FADE_IN = 30, FADE_OUT = 60;
@@ -18,21 +19,39 @@ function Watermark() {
   );
 }
 
+/** Сцена по ключу: у страницы с блоками — сцены блоков, иначе общие сцены сценария. */
+function renderScene(props: VideoProps, design: ReturnType<typeof designFor>, scene: { key: string; frames: number; sectionIndex?: number }) {
+  const base = { props, design, frames: scene.frames, index: scene.sectionIndex };
+  const page = props.page;
+  if (page && scene.key !== "envelope") {
+    const section = scene.sectionIndex === undefined ? undefined : page.sections[scene.sectionIndex];
+    const common = { ...base, page };
+    if (scene.key === "hero") return <PageHeroScene {...common} />;
+    if (section?.type === "intro") return <IntroScene {...common} section={section} />;
+    if (section?.type === "calendar") return <CalendarPageScene {...common} section={section} />;
+    if (section?.type === "location") return <LocationScene {...common} section={section} />;
+    if (section?.type === "programme") return <ProgrammeScene {...common} section={section} />;
+    if (section?.type === "details") return <DetailsScene {...common} section={section} />;
+    if (section?.type === "rsvp") return <RsvpScene {...common} section={section} />;
+  }
+  const Scene = SCENES[scene.key as keyof typeof SCENES];
+  return <Scene {...base} />;
+}
+
 /** Единая композиция: её играет `<Player>` на сайте и рендерит `renderMedia` на сервере. */
 export function InvitationVideo(props: VideoProps) {
   const { durationInFrames } = useVideoConfig();
   const design = designFor(props.designId);
-  const plan = planScenes(props, design.order, design.durations);
+  const plan = planVideo(props, design.order, design.durations);
   void loadVideoFonts();
 
   return (
     <AbsoluteFill style={{ background: design.paper }}>
       <TransitionSeries>
         {plan.scenes.flatMap((scene, i) => {
-          const Scene = SCENES[scene.key];
           const item = (
             <TransitionSeries.Sequence key={`s${i}`} durationInFrames={scene.frames}>
-              <Scene props={props} design={design} frames={scene.frames} index={scene.index} />
+              {renderScene(props, design, scene)}
             </TransitionSeries.Sequence>
           );
           return i === 0 ? [item] : [

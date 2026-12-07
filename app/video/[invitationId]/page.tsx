@@ -69,6 +69,11 @@ export default function VideoPage() {
             <p className="text-center text-sm opacity-70">
               {ru ? "Это пробный просмотр со знаком «ДЕМО». В готовом видео после оплаты тарифа знака нет. Данные берутся из вашего приглашения." : "Бул «ДЕМО» белгиси бар сынак көрүнүш. Тариф төлөнгөндөн кийин даяр видеодо белги жок. Маалымат чакырууңуздан алынат."}
             </p>
+            {inv?.musicUrl && !videoProps.music ? (
+              <p role="note" className="rounded-xl border border-[var(--line)] px-4 py-3 text-center text-sm">
+                {ru ? "Музыка по ссылке (например YouTube) в видео не попадает. Загрузите свой аудиофайл (mp3) в редакторе, и он зазвучит в видео." : "Шилтеме аркылуу (мисалы YouTube) музыка видеого кирбейт. Редакторго өз аудио файлыңызды (mp3) жүктөңүз, ал видеодо ойнойт."}
+              </p>
+            ) : null}
             <div className="mt-auto grid gap-3">
               {error ? <p role="alert" className="text-center text-sm text-red-700">{errorText[error][ru ? 0 : 1]}</p> : null}
               {phase === "done" && url ? (

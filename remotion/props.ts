@@ -6,6 +6,28 @@ export type ToiKind = (typeof TOI_KINDS)[number];
 
 export const ENVELOPE_DESIGNS = ["classic", "floral", "wave"] as const;
 
+/** Блоки страницы приглашения в том порядке, в каком их показывает сайт; тексты уже с правками владельца. */
+const section = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("intro"), title: z.string(), message: z.string(), hosts: z.string() }),
+  z.object({ type: z.literal("calendar"), title: z.string(), month: z.string(), weekdays: z.array(z.string()), offset: z.number(), days: z.number(), today: z.number(), timeLabel: z.string() }),
+  z.object({ type: z.literal("location"), title: z.string(), venue: z.string(), address: z.string(), photo: z.string().optional() }),
+  z.object({ type: z.literal("programme"), title: z.string(), rows: z.array(z.object({ time: z.string(), item: z.string() })) }),
+  z.object({ type: z.literal("details"), title: z.string(), note: z.string(), photo: z.string().optional() }),
+  z.object({ type: z.literal("rsvp"), title: z.string(), note: z.string() }),
+]);
+export type PageSection = z.infer<typeof section>;
+
+export const pageSchema = z.object({
+  kicker: z.string(),
+  names: z.string(),
+  note: z.string(),
+  dateLine: z.string(),
+  time: z.string(),
+  heroPhoto: z.string().optional(),
+  sections: z.array(section),
+});
+export type PageContent = z.infer<typeof pageSchema>;
+
 /** Данные видеоприглашения. Этот же объект идёт в `<Player>` на сайте и в рендер на сервере. */
 export const videoPropsSchema = z.object({
   invitationId: z.string(),
@@ -30,7 +52,15 @@ export const videoPropsSchema = z.object({
   body: z.string().optional(),
   /** Прямые ссылки или пути из `public/` (`/images/...`); 0–5 штук. */
   photos: z.array(z.string()).max(5),
-  envelope: z.object({ design: z.enum(ENVELOPE_DESIGNS), color: z.string().regex(/^#[0-9a-f]{6}$/i) }).optional(),
+  /** Конверт как на сайте: вариант шаблона, форма, цвета и тексты, правленные владельцем. */
+  envelope: z.object({
+    variant: z.string(),
+    design: z.enum(ENVELOPE_DESIGNS),
+    colors: z.record(z.string(), z.string()),
+    texts: z.record(z.string(), z.string()),
+  }).optional(),
+  /** Содержимое страницы приглашения: если есть, видео повторяет её блоки, а не общий сценарий. */
+  page: pageSchema.optional(),
   /** Только прямой аудиофайл: YouTube в видео невозможен. */
   music: z.object({ url: z.string(), startSec: z.number().min(0).optional() }).nullable().optional(),
   /** Решение о знаке «ДЕМО» принимает сервер; клиент передать `false` не может (фаза 5). */

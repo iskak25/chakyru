@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
 import type { VideoProps } from "../remotion/props";
+import { webpackOverride } from "../remotion/webpack";
 
 const ROOT = process.cwd();
 const COMPOSITION = "InvitationVideo";
@@ -10,7 +11,7 @@ let bundled: Promise<string> | null = null;
 
 /** Сборка композиции делается один раз за запуск воркера, а не на каждый заказ. */
 export function getBundle(): Promise<string> {
-  bundled ??= bundle({ entryPoint: join(ROOT, "remotion/index.ts"), publicDir: join(ROOT, "public") });
+  bundled ??= bundle({ entryPoint: join(ROOT, "remotion/index.ts"), publicDir: join(ROOT, "public"), webpackOverride });
   return bundled;
 }
 

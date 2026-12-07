@@ -92,7 +92,7 @@ describe("fromInvitation: виды тоя", () => {
   it("приветствие и цвет конверта из copy; язык ru", () => {
     const p = fromInvitation(make({ copy: { "hero-greeting": " Привет! ", "envelope.design": "floral", "envelope.color.paper": "#112233" } }), { watermark: false });
     expect(p.greeting).toBe("Привет!");
-    expect(p.envelope).toEqual({ design: "floral", color: "#112233" });
+    expect(p.envelope).toMatchObject({ design: "floral", colors: { paper: "#112233" } });
     expect(p.lang).toBe("ru");
   });
   it("музыка-файл с относительным путём получает origin", () => {
@@ -152,5 +152,37 @@ describe("снимок данных для Firestore", () => {
     const snapshot = JSON.parse(JSON.stringify(props));
     expect(Object.values(snapshot).every(value => value !== undefined)).toBe(true);
     expect(JSON.stringify(snapshot)).toBe(JSON.stringify(props));
+  });
+});
+
+describe("страница кыз узатуу: блоки как на сайте", () => {
+  const kyz = (extra: Record<string, unknown> = {}) => ({
+    id: "k", templateId: "collection-kyz-rose-terrace", eventType: "kyz", names: "Каныкей", date: "2027-06-12", time: "17:00",
+    venue: "Зал «Ала-Тоо»", address: "Чүй проспекти, 120", city: "", language: "ky", message: "Урматтуу жакындарыбыз!", gallery: {}, ...extra,
+  }) as unknown as Invitation;
+
+  it("порядок блоков по направлению шаблона, затем настроение и ответ", () => {
+    const types = fromInvitation(kyz(), { watermark: false }).page!.sections.map(section => section.type);
+    expect(types).toEqual(["intro", "calendar", "location", "programme", "details", "rsvp"]);
+  });
+  it("тексты владельца из copy заменяют тексты по умолчанию", () => {
+    const page = fromInvitation(kyz({ copy: { "programme-item-2": "Свой пункт", "hero-note": "Своя подпись" } }), { watermark: false }).page!;
+    expect(page.note).toBe("Своя подпись");
+    const programme = page.sections.find(section => section.type === "programme");
+    expect(programme?.type === "programme" && programme.rows[1].item).toBe("Свой пункт");
+  });
+  it("скрытый блок пропускается", () => {
+    const page = fromInvitation(kyz({ layout: { "programme-time-1": { x: 0, y: 0, w: 1, h: 1, hidden: true }, "programme-item-1": { x: 0, y: 0, w: 1, h: 1, hidden: true } } }), { watermark: false }).page!;
+    const programme = page.sections.find(section => section.type === "programme");
+    expect(programme?.type === "programme" && programme.rows).toHaveLength(3);
+  });
+  it("фото места и второе фото берутся как на сайте, если свои не загружены", () => {
+    const page = fromInvitation(kyz(), { watermark: false }).page!;
+    const location = page.sections.find(section => section.type === "location");
+    expect(location?.type === "location" && location.photo).toBe("/images/template-restored/mountains-venue.webp");
+    expect(page.heroPhoto).toBe("/images/template-restored/kyz-unique-rose-terrace.webp");
+  });
+  it("не кыз узатуу — страницы нет, видео по общему сценарию", () => {
+    expect(fromInvitation(kyz({ eventType: "wedding" }), { watermark: false }).page).toBeUndefined();
   });
 });

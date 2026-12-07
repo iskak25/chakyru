@@ -1,4 +1,6 @@
-import { invitationEnvelopeColors, invitationEnvelopeDesign } from "../lib/envelopes";
+import { envelopeForTemplate, invitationEnvelopeColors, invitationEnvelopeDesign, invitationEnvelopeTexts } from "../lib/envelopes";
+import { getTemplate } from "../lib/templates";
+import { pageContent } from "./pageContent";
 import { effectiveMusicUrl, youtubeId } from "../lib/music";
 import type { EventType, Invitation } from "../lib/types";
 import type { ToiKind, VideoProps } from "./props";
@@ -36,7 +38,8 @@ export function fromInvitation(invitation: Invitation, options: { watermark: boo
   }
   if (invitation.hosts?.trim()) names.hosts = invitation.hosts.trim();
 
-  const envelopeColor = invitationEnvelopeColors(copy).paper;
+  const locale = invitation.language === "ru" ? "ru" : "ky";
+  const envelopeConfig = envelopeForTemplate(getTemplate(invitation.templateId));
   const music = effectiveMusicUrl(invitation.musicUrl, invitation.music, invitation.eventType);
   const musicUrl = music && !youtubeId(music) ? (music.startsWith("/") && options.origin ? `${options.origin.replace(/\/$/, "")}${music}` : music) : "";
 
@@ -53,7 +56,8 @@ export function fromInvitation(invitation: Invitation, options: { watermark: boo
     body: invitation.message?.trim() || undefined,
     photos: photosOf(invitation),
     greeting: copy["hero-greeting"]?.trim() || undefined,
-    envelope: envelopeColor ? { design: invitationEnvelopeDesign(copy), color: envelopeColor } : undefined,
+    envelope: envelopeConfig.enabled ? { variant: envelopeConfig.variant, design: invitationEnvelopeDesign(copy), colors: invitationEnvelopeColors(copy) as Record<string, string>, texts: invitationEnvelopeTexts(copy, locale) as Record<string, string> } : undefined,
+    page: pageContent(invitation),
     music: musicUrl ? { url: musicUrl, startSec: invitation.musicStart || undefined } : null,
     watermark: options.watermark,
   };

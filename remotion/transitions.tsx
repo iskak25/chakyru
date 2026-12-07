@@ -2,7 +2,7 @@ import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { linearTiming, type TransitionPresentation, type TransitionPresentationComponentProps } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
-import { TRANSITION_FRAMES, type SceneKey } from "./plan";
+import { TRANSITION_FRAMES } from "./plan";
 
 /**
  * «Подъём»: уходящая сцена плывёт вверх и растворяется с лёгким размытием, новая поднимается снизу
@@ -24,8 +24,8 @@ const rise = (): TransitionPresentation<Record<string, never>> => ({ component: 
 export const transitionTiming = () => linearTiming({ durationInFrames: TRANSITION_FRAMES, easing: Easing.inOut(Easing.cubic) });
 
 /** Переход перед сценой `next`: между фото — сдвиг, в финал — растворение, иначе «подъём». */
-export function presentationFor(previous: SceneKey, next: SceneKey, index: number): TransitionPresentation<Record<string, unknown>> {
+export function presentationFor(previous: string, next: string, index: number): TransitionPresentation<Record<string, unknown>> {
   // У разных переходов разные свойства; `TransitionSeries` принимает любой, поэтому типы сводим к общему.
-  const presentation = previous === "photo" && next === "photo" ? slide({ direction: index % 2 ? "from-right" : "from-left" }) : next === "final" ? fade() : rise();
+  const presentation = previous === "photo" && next === "photo" ? slide({ direction: index % 2 ? "from-right" : "from-left" }) : next === "final" || next === "rsvp" ? fade() : rise();
   return presentation as unknown as TransitionPresentation<Record<string, unknown>>;
 }
