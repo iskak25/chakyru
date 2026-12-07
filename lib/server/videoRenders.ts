@@ -1,3 +1,4 @@
+import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb, getAdminStorageBucket } from "../firebaseAdmin";
 import { hashVideoProps } from "../../remotion/hash";
 import type { VideoProps } from "../../remotion/props";
@@ -109,7 +110,9 @@ export async function claimNext(): Promise<VideoRender | null> {
 }
 
 export async function updateRender(id: string, patch: Partial<Omit<VideoRender, "id">>) {
-  await col().renders.doc(id).update({ ...patch, updatedAt: new Date().toISOString() });
+  // `undefined` в Firestore недопустим: так поле удаляется.
+  const data = Object.fromEntries(Object.entries(patch).map(([key, value]) => [key, value === undefined ? FieldValue.delete() : value]));
+  await col().renders.doc(id).update({ ...data, updatedAt: new Date().toISOString() });
 }
 
 /** Возвращает в очередь зависшие задачи или помечает их ошибкой, если попытки закончились. */
