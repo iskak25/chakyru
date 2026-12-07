@@ -8,6 +8,8 @@ export const RENDER_COLLECTION = "videoRenders";
 export const RENDER_MAX_ATTEMPTS = 2;
 /** Задача, не обновлявшаяся дольше этого срока, считается зависшей. */
 export const RENDER_STALE_MS = 15 * 60_000;
+/** Чистых (без «ДЕМО») сборок на приглашение: первая и 3 бесплатные пересборки после правок. */
+export const RENDER_CLEAN_LIMIT = 4;
 
 export const ACTIVE = ["queued", "rendering"] as const;
 export type RenderStatus = (typeof ACTIVE)[number] | "done" | "failed";
@@ -31,6 +33,9 @@ export type VideoRender = {
   updatedAt: string;
 };
 
+/** Сбойные сборки в лимит не входят. */
+export const cleanLimitReached = (existing: Pick<VideoRender, "clean" | "status">[], limit = RENDER_CLEAN_LIMIT) =>
+  existing.filter(render => render.clean && render.status !== "failed").length >= limit;
 export const isActive = (render: Pick<VideoRender, "status">) => (ACTIVE as readonly string[]).includes(render.status);
 export const renderFilePath = (invitationId: string, hash: string) => `videos/${invitationId}/${hash}.mp4`;
 
@@ -56,6 +61,7 @@ export async function requestRender(invitationId: string, ownerUid: string, prop
     if (active) return { render: active, reused: "active" as const };
     const done = existing.find(render => render.status === "done" && render.hash === hash && render.file);
     if (done) return { render: done, reused: "done" as const };
+    if (!props.watermark && cleanLimitReached(existing)) throw new Error("render-limit");
     const ref = renders.doc();
     const render: VideoRender = { id: ref.id, invitationId, ownerUid, hash, clean: !props.watermark, status: "queued", props, progress: 0, attempts: 0, createdAt: now, updatedAt: now };
     const { id: _id, ...data } = render;

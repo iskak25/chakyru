@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 import { monthGrid } from "../../remotion/calendar";
 import { designFor } from "../../remotion/designs";
 import { fromInvitation } from "../../remotion/fromInvitation";
@@ -113,5 +115,16 @@ describe("hashVideoProps", () => {
     const { hashVideoProps } = await import("../../remotion/hash");
     expect(hashVideoProps(demoProps)).not.toBe(hashVideoProps({ ...demoProps, venue: "Другое" }));
     expect(hashVideoProps(demoProps)).not.toBe(hashVideoProps({ ...demoProps, watermark: false }));
+  });
+});
+
+describe("лимит чистых сборок", () => {
+  it("считает чистые не сбойные сборки, ДЕМО и сбои не в счёт", async () => {
+    const { cleanLimitReached } = await import("../../lib/server/videoRenders");
+    const clean = { clean: true, status: "done" } as const;
+    expect(cleanLimitReached([clean, clean, clean])).toBe(false);
+    expect(cleanLimitReached([clean, clean, clean, clean])).toBe(true);
+    expect(cleanLimitReached([clean, clean, clean, { clean: true, status: "failed" }])).toBe(false);
+    expect(cleanLimitReached([clean, clean, clean, { clean: false, status: "done" }])).toBe(false);
   });
 });
