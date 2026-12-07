@@ -54,7 +54,7 @@ describe("fromInvitation", () => {
     const p = fromInvitation(base, { watermark: true });
     expect(p.names).toMatchObject({ groom: "Айбек", bride: "Айгерим" });
     expect(p.photos).toEqual(["/images/a.webp", "https://x/y.jpg"]);
-    expect(p.music).toBeNull();
+    expect(p.music?.url ?? "").not.toContain("youtube");
     expect(p.address).toBe("ул. 1, Бишкек");
     expect(videoPropsSchema.safeParse(p).success).toBe(true);
   });
@@ -184,5 +184,20 @@ describe("страница кыз узатуу: блоки как на сайт�
   });
   it("не кыз узатуу — страницы нет, видео по общему сценарию", () => {
     expect(fromInvitation(kyz({ eventType: "wedding" }), { watermark: false }).page).toBeUndefined();
+  });
+});
+
+describe("музыка в видео", () => {
+  const withMusic = (musicUrl: string, music = true) => ({ id: "m", templateId: "collection-kyz-lily-frame", eventType: "kyz", names: "А", date: "2027-06-12", language: "ky", gallery: {}, musicUrl, music }) as unknown as Invitation;
+  it("ссылка YouTube заменяется стандартной мелодией вида тоя, а не тишиной", () => {
+    const music = fromInvitation(withMusic("https://www.youtube.com/watch?v=6C0Vehkp9v4"), { watermark: false, origin: "https://toichakyru.com" }).music;
+    expect(music?.url).toMatch(/^https?:\/\//);
+    expect(music?.url).not.toContain("youtube");
+  });
+  it("выключенная музыка остаётся выключенной", () => {
+    expect(fromInvitation(withMusic("https://www.youtube.com/watch?v=6C0Vehkp9v4", false), { watermark: false }).music).toBeNull();
+  });
+  it("прямой файл сохраняется как есть", () => {
+    expect(fromInvitation(withMusic("https://x.test/a.mp3"), { watermark: false }).music?.url).toBe("https://x.test/a.mp3");
   });
 });

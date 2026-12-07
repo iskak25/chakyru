@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { SiteShell } from "@/components/SiteShell";
 import { fromInvitation } from "@/remotion/fromInvitation";
 import { useI18n } from "@/lib/locale";
+import { youtubeId } from "@/lib/music";
 import { useInviteHistory } from "@/lib/useInviteHistory";
 import { VideoRequestError, requestVideoRender, videoDownloadUrl, videoRenderStatus, type RenderView, type VideoError } from "@/lib/videoClient";
 
@@ -69,9 +70,9 @@ export default function VideoPage() {
             <p className="text-center text-sm opacity-70">
               {ru ? "Это пробный просмотр со знаком «ДЕМО». В готовом видео после оплаты тарифа знака нет. Данные берутся из вашего приглашения." : "Бул «ДЕМО» белгиси бар сынак көрүнүш. Тариф төлөнгөндөн кийин даяр видеодо белги жок. Маалымат чакырууңуздан алынат."}
             </p>
-            {inv?.musicUrl && !videoProps.music ? (
+            {inv?.musicUrl && youtubeId(inv.musicUrl) && inv.music !== false ? (
               <p role="note" className="rounded-xl border border-[var(--line)] px-4 py-3 text-center text-sm">
-                {ru ? "Музыка по ссылке (например YouTube) в видео не попадает. Загрузите свой аудиофайл (mp3) в редакторе, и он зазвучит в видео." : "Шилтеме аркылуу (мисалы YouTube) музыка видеого кирбейт. Редакторго өз аудио файлыңызды (mp3) жүктөңүз, ал видеодо ойнойт."}
+                {ru ? "Музыка с YouTube в видео не попадает, поэтому в нём играет стандартная мелодия сайта. Хотите свою: выберите трек из библиотеки или загрузите аудиофайл (mp3) в редакторе." : "YouTube музыкасы видеого кирбейт, ошондуктан анда сайттын стандарттык обону ойнойт. Өзүңүздүкүн кааласаңыз: редакторден китепканадан тандаңыз же аудио файл (mp3) жүктөңүз."}
               </p>
             ) : null}
             <div className="mt-auto grid gap-3">

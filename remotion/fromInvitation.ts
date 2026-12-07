@@ -1,7 +1,7 @@
 import { envelopeForTemplate, invitationEnvelopeColors, invitationEnvelopeDesign, invitationEnvelopeTexts } from "../lib/envelopes";
 import { getTemplate } from "../lib/templates";
 import { pageContent } from "./pageContent";
-import { effectiveMusicUrl, youtubeId } from "../lib/music";
+import { defaultMusicForEvent, effectiveMusicUrl, youtubeId } from "../lib/music";
 import type { EventType, Invitation } from "../lib/types";
 import type { ToiKind, VideoProps } from "./props";
 import { splitNames } from "./names";
@@ -40,7 +40,9 @@ export function fromInvitation(invitation: Invitation, options: { watermark: boo
 
   const locale = invitation.language === "ru" ? "ru" : "ky";
   const envelopeConfig = envelopeForTemplate(getTemplate(invitation.templateId));
-  const music = effectiveMusicUrl(invitation.musicUrl, invitation.music, invitation.eventType);
+  const chosen = effectiveMusicUrl(invitation.musicUrl, invitation.music, invitation.eventType);
+  // Звук из YouTube в файл не взять: вместо него играет стандартная мелодия сайта для этого вида тоя (если музыка не выключена).
+  const music = chosen && youtubeId(chosen) ? (invitation.music === false ? "" : defaultMusicForEvent(invitation.eventType)) : chosen;
   const musicUrl = music && !youtubeId(music) ? (music.startsWith("/") && options.origin ? `${options.origin.replace(/\/$/, "")}${music}` : music) : "";
 
   return {
