@@ -1,5 +1,6 @@
 import { envelopeVariants } from "../../lib/envelopes";
 import { kyzDirection } from "../../lib/kyzRedesign";
+import { pinterestDesigns, themedSiteDesigns } from "../../lib/pinterestTemplates";
 import { DEFAULT_DURATIONS, DEFAULT_ORDER, type VideoDesign } from "./types";
 
 const ASSET = (name: string) => `/images/template-restored/${name}.webp`;
@@ -40,12 +41,13 @@ function nearestEnvelope(paper: string): VideoDesign["envelope"] {
  */
 function fallbackDesign(designId: string): VideoDesign {
   const direction = kyzDirection(designId) as { paper: string; ink: string; decor?: string } | undefined;
-  const paper = direction?.paper ?? "#f6f1e7";
-  const ink = direction?.ink ?? "#5a4a3a";
+  const themed = [...pinterestDesigns, ...themedSiteDesigns].find(design => design.id === designId);
+  const paper = direction?.paper ?? themed?.paper ?? "#f6f1e7";
+  const ink = direction?.ink ?? themed?.ink ?? "#5a4a3a";
   return {
     ...lilyFrame,
     id: designId,
-    paper, ink, accent: ink,
+    paper, ink, accent: themed?.accent ?? ink,
     background: paper,
     frame: "plain",
     decor: direction?.decor && !isDarkPaper(paper) ? ASSET(direction.decor) : undefined,

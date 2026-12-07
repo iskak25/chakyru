@@ -1,3 +1,4 @@
+import { getPinterestDesign } from "../lib/pinterestTemplates";
 import { envelopeForTemplate, invitationEnvelopeColors, invitationEnvelopeDesign, invitationEnvelopeTexts } from "../lib/envelopes";
 import { getTemplate } from "../lib/templates";
 import { pageContent } from "./pageContent";
@@ -12,11 +13,20 @@ const KIND: Record<EventType, ToiKind> = {
 };
 
 /** Фото слотов сайта в порядке показа: главное, затем `c0, c1, …`. Загруженные локально `data:`-картинки в видео не берём. */
+/** Целые картинки дизайна (без вырезок из общего файла), главная первой. */
+function designPhotos(invitation: Invitation): string[] {
+  const crops = Object.entries(getPinterestDesign(invitation)?.photos ?? {});
+  return crops.filter(([, crop]) => crop.x === 0 && crop.y === 0 && crop.w === crop.width).sort(([a]) => (a === "hero" ? -1 : 1)).map(([, crop]) => crop.source);
+}
+
 function photosOf(invitation: Invitation): string[] {
   const gallery = invitation.gallery ?? {};
   const rest = Object.keys(gallery).filter(key => key !== "hero").sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   const all = [gallery.hero || invitation.coverImage, ...rest.map(key => gallery[key])];
-  const usable = all.filter((src): src is string => Boolean(src) && (/^https?:\/\//.test(src) || (src.startsWith("/") && !src.startsWith("//"))));
+  const own = [...all];
+  // Шаблоны с картинкой в самом дизайне (например, «Никах»): без своих фото показываем её, как сайт.
+  if (!own.some(Boolean)) own.push(...designPhotos(invitation));
+  const usable = own.filter((src): src is string => Boolean(src) && (/^https?:\/\//.test(src) || (src.startsWith("/") && !src.startsWith("//"))));
   return [...new Set(usable)].slice(0, 5);
 }
 
