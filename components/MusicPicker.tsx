@@ -625,6 +625,7 @@ export function MusicPicker({
           </div>
         </div>
       ) : (
+        <>
         <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-ink/15 px-3 py-4 text-xs">
           <Smartphone size={14} />
           {uploading ? (locale === "ru" ? "Загрузка…" : "Жүктөлүүдө…") : `${labels.pickFile} (MP3, M4A, OGG, WAV · 10 МБ)`}
@@ -647,6 +648,12 @@ export function MusicPicker({
             }}
           />
         </label>
+        <p className="mt-2 text-[11px] leading-snug text-ink-soft">
+          {locale === "ru"
+            ? "Загрузите свой mp3 или бесплатный трек из «Аудиотеки YouTube» (YouTube Audio Library): такой файл попадёт и в видео. Ссылка на YouTube в видео не попадает."
+            : "Өз mp3 файлыңызды же «YouTube аудиотекасынан» (YouTube Audio Library) акысыз тректи жүктөңүз: мындай файл видеого да кирет. YouTube шилтемеси видеого кирбейт."}
+        </p>
+        </>
       )}
     </div>
   );
