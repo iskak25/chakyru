@@ -201,3 +201,13 @@ describe("музыка в видео", () => {
     expect(fromInvitation(withMusic("https://x.test/a.mp3"), { watermark: false }).music?.url).toBe("https://x.test/a.mp3");
   });
 });
+
+describe("библиотека музыки", () => {
+  it("у треков уникальные id и прямые https-адреса или прокси сайта", async () => {
+    const { ONLINE_TRACKS } = await import("../../lib/music");
+    const ids = ONLINE_TRACKS.map(track => track.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const track of ONLINE_TRACKS) expect(track.url).toMatch(/^(https:\/\/|\/api\/music\/proxy\?id=)/);
+    expect(ONLINE_TRACKS.length).toBeGreaterThanOrEqual(22);
+  });
+});

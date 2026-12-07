@@ -1,8 +1,16 @@
 import type { EventType, InvitationTemplate } from "./types";
 
+// Wikimedia кодирует скобки и апостроф в адресах файлов.
+const wikiName = (file: string) => encodeURIComponent(file).replace(/[()']/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+
 function wikiMp3(dir: string, file: string) {
-  const enc = encodeURIComponent(file);
+  const enc = wikiName(file);
   return `https://upload.wikimedia.org/wikipedia/commons/transcoded/${dir}/${enc}/${enc}.mp3`;
+}
+
+/** Файл, который на Commons уже загружен как mp3: отдаётся напрямую, без перекодировки. */
+function wikiFile(dir: string, file: string) {
+  return `https://upload.wikimedia.org/wikipedia/commons/${dir}/${wikiName(file)}`;
 }
 
 export const ONLINE_TRACKS: { id: string; ky: string; ru: string; url: string; source?: string; events?: EventType[] }[] = [
@@ -58,6 +66,16 @@ export const ONLINE_TRACKS: { id: string; ky: string; ru: string; url: string; s
     ru: "Канон (Kevin MacLeod)",
     url: wikiMp3("5/59", "Kevin_MacLeod_-_Canon_in_D_Major.ogg"),
   },
+  // Свободные записи Wikimedia Commons: общественное достояние или CC BY (автор указан в названии).
+  { id: "bach-air", ky: "Бах · Ария", ru: "Бах · Ария", url: wikiMp3("1/1e", "Air_(Bach).ogg"), events: ["wedding", "toi", "kyz"] },
+  { id: "chopin-nocturne", ky: "Шопен · Ноктюрн ми-бемоль мажор", ru: "Шопен · Ноктюрн ми-бемоль мажор", url: wikiFile("8/82", "Nocturne_in_E_flat_major,_Op._9_no._2.mp3"), events: ["wedding", "kyz", "anniversary"] },
+  { id: "liszt-liebestraum", ky: "Лист · Махабат кыялдары", ru: "Лист · Грёзы любви", url: wikiMp3("5/59", "PDP-CH_-_Marek_Weber,_piano_-_Liebesträume,_S_541,_R_211_-_Liebestraum_No._3_-_Liszt_-_Hmv-fkx110-2b5802.flac"), events: ["wedding", "kyz"] },
+  { id: "tchaikovsky-waltz", ky: "Чайковский · Вальс", ru: "Чайковский · Вальс (Спящая красавица)", url: wikiMp3("9/9e", "PDP-CH_-_Marek_Weber,_piano_-_The_Sleeping_Beauty_Waltz_-_Tchaikovsky_-_Hmv-fkx110-2b4657.flac"), events: ["wedding", "anniversary", "birthday"] },
+  { id: "air-strings", ky: "Ария · кылдар", ru: "Ария · струнные", url: wikiFile("e/ec", "Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3"), events: ["wedding", "anniversary"] },
+  { id: "ave-maria-band", ky: "Ave Maria · духовой оркестр", ru: "Ave Maria · духовой оркестр", url: wikiFile("3/3a", "Ave_Maria_in_Due_-_Concert_Band_-_United_States_Air_Force_Heritage_of_America_Band.mp3"), events: ["wedding"] },
+  { id: "bridal-chorus", ky: "Үйлөнүү хору · Вагнер (Kevin MacLeod)", ru: "Свадебный хор · Вагнер (Kevin MacLeod)", url: wikiMp3("6/67", "Kevin_MacLeod_-_Wagner_Bridal_Chorus_-_piano.ogg"), events: ["wedding"] },
+  { id: "schubert-ave-maria", ky: "Ave Maria · Шуберт", ru: "Ave Maria · Шуберт", url: wikiMp3("6/6f", "Franz_Schubert_-_Ellens_dritter_Gesang.oga"), events: ["kyz", "beshik"] },
+  { id: "elgar-salut", ky: "Элгар · Махабат салам", ru: "Элгар · Приветствие любви", url: wikiMp3("7/7c", "Edward_Elgar_-_Salut_d'amour,_Op._12_-_Emanuel_Salvador_and_Pau_Casan_(2011).ogg"), events: ["wedding", "anniversary"] },
 ];
 
 export const DEFAULT_MUSIC_URL = ONLINE_TRACKS[0].url;

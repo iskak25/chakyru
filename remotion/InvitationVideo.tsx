@@ -64,6 +64,7 @@ export function InvitationVideo(props: VideoProps) {
         <Audio
           src={props.music.url.startsWith("/") ? staticFile(props.music.url.slice(1)) : props.music.url}
           startFrom={Math.round((props.music.startSec ?? 0) * 30)}
+          loop
           volume={frame => interpolate(frame, [0, FADE_IN, durationInFrames - FADE_OUT, durationInFrames], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
         />
       ) : null}
