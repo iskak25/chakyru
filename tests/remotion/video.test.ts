@@ -145,3 +145,12 @@ describe("дизайн по умолчанию из направления ша�
     for (const slug of Object.keys(kyzRedesign)) expect(designFor(`collection-kyz-${slug}`).paper).toMatch(/^#[0-9a-f]{6}$/i);
   });
 });
+
+describe("снимок данных для Firestore", () => {
+  it("fromInvitation может вернуть undefined-поля, а снимок их не содержит", () => {
+    const props = fromInvitation({ id: "x", templateId: "collection-kyz-lily-frame", eventType: "kyz", names: "Анель", date: "2027-06-12", time: "18:00", venue: "Зал", address: "ул. 1", city: "Бишкек", language: "ky", gallery: {} } as unknown as Invitation, { watermark: false });
+    const snapshot = JSON.parse(JSON.stringify(props));
+    expect(Object.values(snapshot).every(value => value !== undefined)).toBe(true);
+    expect(JSON.stringify(snapshot)).toBe(JSON.stringify(props));
+  });
+});

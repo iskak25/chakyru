@@ -63,7 +63,8 @@ export async function requestRender(invitationId: string, ownerUid: string, prop
     if (done) return { render: done, reused: "done" as const };
     if (!props.watermark && cleanLimitReached(existing)) throw new Error("render-limit");
     const ref = renders.doc();
-    const render: VideoRender = { id: ref.id, invitationId, ownerUid, hash, clean: !props.watermark, status: "queued", props, progress: 0, attempts: 0, createdAt: now, updatedAt: now };
+    // Firestore не принимает `undefined` (пустое приветствие, конверт и т. п.): снимок без таких полей.
+    const render: VideoRender = { id: ref.id, invitationId, ownerUid, hash, clean: !props.watermark, status: "queued", props: JSON.parse(JSON.stringify(props)) as VideoProps, progress: 0, attempts: 0, createdAt: now, updatedAt: now };
     const { id: _id, ...data } = render;
     tx.set(ref, data);
     return { render, reused: null };
