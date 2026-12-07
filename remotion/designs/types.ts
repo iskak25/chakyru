@@ -21,5 +21,5 @@ export type VideoDesign = {
 };
 
 export const DEFAULT_ORDER: SceneKey[] = ["envelope", "hero", "text", "photo", "calendar", "venue", "final"];
-/** Сумма без фото = 32 с − перекрытия: ролик получается ≈ 30 с, каждое фото добавляет ≈ 3 с (до 45 с с пятью). */
-export const DEFAULT_DURATIONS: SceneDurations = { envelope: 4, hero: 6, text: 7, photo: 3, calendar: 5, venue: 5, final: 5 };
+/** Каждая сцена на 0,8 с короче своей длительности из-за перехода: ролик ≈ 30 с, каждое фото добавляет ≈ 2,7 с (до 45 с с пятью). */
+export const DEFAULT_DURATIONS: SceneDurations = { envelope: 4.5, hero: 6.5, text: 7.5, photo: 3.5, calendar: 5.5, venue: 5.5, final: 5.5 };

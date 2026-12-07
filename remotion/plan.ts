@@ -3,8 +3,8 @@ import type { VideoProps } from "./props";
 export const FPS = 30;
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
-/** Перекрытие соседних сцен (кроссфейд), кадры. */
-export const TRANSITION_FRAMES = 12;
+/** Перекрытие соседних сцен (длительность перехода), кадры: 0,8 с. */
+export const TRANSITION_FRAMES = 24;
 
 export type SceneKey = "envelope" | "hero" | "text" | "photo" | "calendar" | "venue" | "final";
 

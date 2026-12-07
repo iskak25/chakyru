@@ -1,11 +1,11 @@
 import { AbsoluteFill, Audio, interpolate, staticFile, useVideoConfig } from "remotion";
-import { TransitionSeries, linearTiming } from "@remotion/transitions";
-import { fade } from "@remotion/transitions/fade";
+import { TransitionSeries } from "@remotion/transitions";
 import { designFor } from "./designs";
 import { loadVideoFonts } from "./fonts";
-import { TRANSITION_FRAMES, planScenes } from "./plan";
+import { planScenes } from "./plan";
 import type { VideoProps } from "./props";
 import { SCENES } from "./scenes";
+import { presentationFor, transitionTiming } from "./transitions";
 
 const FADE_IN = 30, FADE_OUT = 60;
 
@@ -36,7 +36,7 @@ export function InvitationVideo(props: VideoProps) {
             </TransitionSeries.Sequence>
           );
           return i === 0 ? [item] : [
-            <TransitionSeries.Transition key={`t${i}`} presentation={fade()} timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })} />,
+            <TransitionSeries.Transition key={`t${i}`} presentation={presentationFor(plan.scenes[i - 1].key, scene.key, i)} timing={transitionTiming()} />,
             item,
           ];
         })}

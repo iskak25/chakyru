@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Easing, Img, interpolate, staticFile } from "remotion";
+import { Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { fitText } from "@remotion/layout-utils";
 import type { VideoDesign } from "../designs/types";
 import { SCRIPT, SERIF } from "../fonts";
@@ -18,8 +18,16 @@ export function reveal(frame: number, from: number, dur = 18, rise = 36): CSSPro
 /** Пути вида `/images/...` лежат в `public/`; внешние ссылки оставляем как есть. */
 export const assetSrc = (src: string) => (src.startsWith("/") ? staticFile(src.slice(1)) : src);
 
+/** Фон сцены. Содержимое медленно «дышит» (лёгкий наезд и дрейф) всё время сцены, чтобы кадр не замирал. */
 export function Stage({ design, children }: { design: VideoDesign; children: ReactNode }) {
-  return <div style={{ position: "absolute", inset: 0, background: design.background, color: design.ink, fontFamily: SERIF, overflow: "hidden" }}>{children}</div>;
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const t = interpolate(frame, [0, durationInFrames], [0, 1], { extrapolateRight: "clamp", easing: Easing.inOut(Easing.sin) });
+  return (
+    <div style={{ position: "absolute", inset: 0, background: design.background, color: design.ink, fontFamily: SERIF, overflow: "hidden" }}>
+      <div style={{ position: "absolute", inset: 0, transform: `translateY(${(0.5 - t) * 36}px) scale(${1 + 0.035 * t})` }}>{children}</div>
+    </div>
+  );
 }
 
 /** Подбирает размер шрифта так, чтобы строка влезла в `maxWidth`; не больше `maxSize`. */
