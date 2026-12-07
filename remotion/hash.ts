@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { VideoProps } from "./props";
 
 /** Меняйте при изменении сцен и оформления: старые готовые файлы перестанут считаться актуальными. */
-export const VIDEO_RENDER_VERSION = "6";
+export const VIDEO_RENDER_VERSION = "8";
 
 function stable(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(stable);

@@ -211,3 +211,25 @@ describe("библиотека музыки", () => {
     expect(ONLINE_TRACKS.length).toBeGreaterThanOrEqual(22);
   });
 });
+
+describe("тематические страницы сайта (никах, свадьба)", () => {
+  const nikah = (extra: Record<string, unknown> = {}) => ({
+    id: "n", templateId: "theme-wedding-nikah", eventType: "wedding", names: "Ринат & Лилия", date: "2027-04-24", time: "15:00",
+    venue: "Зал", address: "ул. 1", city: "", language: "ru", gallery: {}, ...extra,
+  }) as unknown as Invitation;
+
+  it("блоки идут в порядке сайта, фото шапки берётся из дизайна", () => {
+    const page = fromInvitation(nikah(), { watermark: false }).page!;
+    expect(page.sections.map(section => section.type)).toEqual(["intro", "calendar", "location", "programme", "details", "intro", "rsvp", "closing"]);
+    expect(page.cover).toBe(true);
+    expect(page.note).toBe("Наш никах");
+    expect(page.heroPhoto).toContain("hands-clean");
+  });
+
+  it("программа считается от времени начала, скрытые блоки пропускаются", () => {
+    const page = fromInvitation(nikah({ layout: { "section-dress": { hidden: true } } }), { watermark: false }).page!;
+    const programme = page.sections.find(section => section.type === "programme");
+    expect(programme && programme.type === "programme" && programme.rows.map(row => row.time)).toEqual(["15:00", "15:30", "16:00", "17:30"]);
+    expect(page.sections.some(section => section.type === "details")).toBe(false);
+  });
+});

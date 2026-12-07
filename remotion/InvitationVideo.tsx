@@ -5,7 +5,7 @@ import { loadVideoFonts } from "./fonts";
 import { planVideo } from "./plan";
 import type { VideoProps } from "./props";
 import { SCENES } from "./scenes";
-import { CalendarPageScene, DetailsScene, IntroScene, LocationScene, PageHeroScene, ProgrammeScene, RsvpScene } from "./scenes/page";
+import { CalendarPageScene, ClosingScene, DetailsScene, IntroScene, LocationScene, PageHeroScene, ProgrammeScene, RsvpScene } from "./scenes/page";
 import { presentationFor, transitionTiming } from "./transitions";
 
 const FADE_IN = 30, FADE_OUT = 60;
@@ -33,6 +33,7 @@ function renderScene(props: VideoProps, design: ReturnType<typeof designFor>, sc
     if (section?.type === "programme") return <ProgrammeScene {...common} section={section} />;
     if (section?.type === "details") return <DetailsScene {...common} section={section} />;
     if (section?.type === "rsvp") return <RsvpScene {...common} section={section} />;
+    if (section?.type === "closing") return <ClosingScene {...common} section={section} />;
   }
   const Scene = SCENES[scene.key as keyof typeof SCENES];
   return <Scene {...base} />;

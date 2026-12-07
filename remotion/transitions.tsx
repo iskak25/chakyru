@@ -26,6 +26,6 @@ export const transitionTiming = () => linearTiming({ durationInFrames: TRANSITIO
 /** Переход перед сценой `next`: между фото — сдвиг, в финал — растворение, иначе «подъём». */
 export function presentationFor(previous: string, next: string, index: number): TransitionPresentation<Record<string, unknown>> {
   // У разных переходов разные свойства; `TransitionSeries` принимает любой, поэтому типы сводим к общему.
-  const presentation = previous === "photo" && next === "photo" ? slide({ direction: index % 2 ? "from-right" : "from-left" }) : next === "final" || next === "rsvp" ? fade() : rise();
+  const presentation = previous === "photo" && next === "photo" ? slide({ direction: index % 2 ? "from-right" : "from-left" }) : next === "final" || next === "rsvp" || next === "closing" ? fade() : rise();
   return presentation as unknown as TransitionPresentation<Record<string, unknown>>;
 }

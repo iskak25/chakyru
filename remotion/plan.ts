@@ -36,7 +36,7 @@ export function planScenes(props: VideoProps, order: SceneKey[], durations: Scen
 }
 
 /** Длительности сцен страницы приглашения, секунды. Программа длиннее по числу строк. */
-const PAGE_SECONDS = { envelope: 5, hero: 7, intro: 8, calendar: 6, location: 6.5, details: 7, rsvp: 5.5 } as const;
+const PAGE_SECONDS = { envelope: 4, hero: 5, intro: 6, calendar: 4.5, location: 5, details: 5, rsvp: 4, closing: 4 } as const;
 
 export type VideoScene = { key: string; frames: number; sectionIndex?: number };
 
@@ -52,7 +52,7 @@ export function planVideo(props: VideoProps, order: SceneKey[], durations: Scene
   }
   const scenes: VideoScene[] = [{ key: "envelope", frames: sec(PAGE_SECONDS.envelope) }, { key: "hero", frames: sec(PAGE_SECONDS.hero) }];
   page.sections.forEach((section, sectionIndex) => {
-    const seconds = section.type === "programme" ? 4.5 + section.rows.length * 0.8 : PAGE_SECONDS[section.type];
+    const seconds = section.type === "programme" ? 3.5 + section.rows.length * 0.6 : PAGE_SECONDS[section.type];
     scenes.push({ key: section.type, frames: sec(seconds), sectionIndex });
   });
   const overlap = (scenes.length - 1) * TRANSITION_FRAMES;

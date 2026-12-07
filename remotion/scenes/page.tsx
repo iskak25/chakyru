@@ -38,7 +38,46 @@ function PhotoFrame({ src, frame, width, height, radius, from = 4, color }: { sr
   );
 }
 
-export function PageHeroScene({ page, design }: Props) {
+/** Снимок во весь экран; если у шаблона он вырезан из общего файла, показываем только вырезку. */
+function CoverPhoto({ page, frame }: { page: PageContent; frame: number }) {
+  const { durationInFrames } = useVideoConfig();
+  const zoom = interpolate(frame, [0, durationInFrames], [1, 1.08], { extrapolateRight: "clamp" });
+  const crop = page.heroCrop;
+  const W = 1080, H = 1920;
+  const scale = crop ? Math.max(W / crop.w, H / crop.h) : 1;
+  return (
+    <div style={{ position: "absolute", inset: 0, overflow: "hidden", transform: `scale(${zoom})` }}>
+      {crop
+        ? <Img src={assetSrc(page.heroPhoto!)} style={{ position: "absolute", width: crop.width * scale, height: crop.height * scale, left: -crop.x * scale - (crop.w * scale - W) / 2, top: -crop.y * scale - (crop.h * scale - H) / 2, maxWidth: "none" }} />
+        : <Img src={assetSrc(page.heroPhoto!)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
+    </div>
+  );
+}
+
+function CoverHeroScene({ page, design }: Props) {
+  const frame = useCurrentFrame();
+  const size = fitSize(page.names || " ", 880, 150, SCRIPT);
+  return (
+    <Stage design={design}>
+      <CoverPhoto page={page} frame={frame} />
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, #fff9 0%, #fff0 45%, #fff0 100%)" }} />
+      <Column top={190} gap={34}>
+        {page.kicker ? <div style={{ fontSize: 36, letterSpacing: "0.34em", textAlign: "center", ...reveal(frame, 0) }}>{page.kicker}</div> : null}
+        {page.note ? <div style={{ fontFamily: SCRIPT, fontSize: 130, lineHeight: 1.05, textAlign: "center", ...reveal(frame, 14) }}>{page.note}</div> : null}
+      </Column>
+      <Column top={1060} gap={26}>
+        {page.names ? <div style={{ fontFamily: SCRIPT, fontSize: size, lineHeight: 1.1, textAlign: "center", ...reveal(frame, 28) }}>{page.names}</div> : null}
+        <div style={{ fontSize: 56, letterSpacing: "0.08em", textAlign: "center", ...reveal(frame, 42) }}>{page.dateLine}{page.time ? <span style={{ display: "block", fontSize: 44, marginTop: 6 }}>{page.time}</span> : null}</div>
+      </Column>
+    </Stage>
+  );
+}
+
+export function PageHeroScene(props: Props) {
+  return props.page.cover && props.page.heroPhoto ? <CoverHeroScene {...props} /> : <ArchHeroScene {...props} />;
+}
+
+function ArchHeroScene({ page, design }: Props) {
   const frame = useCurrentFrame();
   const size = fitSize(page.names || " ", 820, 150, SCRIPT);
   return (
@@ -119,7 +158,10 @@ export function ProgrammeScene({ section, design }: Of<"programme">) {
           {section.rows.map((row, i) => (
             <div key={i} style={{ display: "grid", gridTemplateColumns: "230px 1fr", alignItems: "center", gap: 30, padding: "40px 10px", borderBottom: i < section.rows.length - 1 ? `2px solid ${design.accent}55` : "none", ...reveal(frame, 20 + i * 12, 22, 30) }}>
               <div style={{ fontSize: 76, letterSpacing: "0.06em", color: design.accent === design.ink ? undefined : design.accent }}>{row.time}</div>
-              <div style={{ fontSize: 52, lineHeight: 1.25, fontStyle: "italic" }}>{row.item}</div>
+              <div>
+                <div style={{ fontSize: 52, lineHeight: 1.25, fontStyle: "italic" }}>{row.item}</div>
+                {row.note ? <div style={{ fontSize: 36, lineHeight: 1.3, opacity: 0.7, marginTop: 6 }}>{row.note}</div> : null}
+              </div>
             </div>
           ))}
         </div>
@@ -131,7 +173,7 @@ export function ProgrammeScene({ section, design }: Of<"programme">) {
 export function DetailsScene({ section, design }: Of<"details">) {
   const frame = useCurrentFrame();
   const mix = (percent: number) => `color-mix(in srgb, ${design.ink} ${percent}%, ${design.paper})`;
-  const swatches = [design.paper, mix(28), mix(60), design.ink];
+  const swatches = section.swatches ?? [design.paper, mix(28), mix(60), design.ink];
   return (
     <Stage design={design}>
       <Column top={section.photo ? 170 : 520} gap={38}>
@@ -154,6 +196,21 @@ export function RsvpScene({ section, design }: Of<"rsvp">) {
         {section.note ? <div style={{ fontSize: 56, lineHeight: 1.4, fontStyle: "italic", textAlign: "center", ...reveal(frame, 24) }}>{section.note}</div> : null}
       </Column>
       <Decor src={design.decor} frame={frame} />
+    </Stage>
+  );
+}
+
+export function ClosingScene({ section, design }: Of<"closing">) {
+  const frame = useCurrentFrame();
+  const size = fitSize(section.names || " ", 820, 130, SCRIPT);
+  return (
+    <Stage design={design}>
+      <Column top={640} gap={44}>
+        <div style={{ fontFamily: SCRIPT, fontSize: 96, textAlign: "center", color: design.accent, ...reveal(frame, 0) }}>{section.heading}</div>
+        {section.names ? <div style={{ fontFamily: SCRIPT, fontSize: size, lineHeight: 1.1, textAlign: "center", ...reveal(frame, 14) }}>{section.names}</div> : null}
+        <div style={{ fontSize: 110, color: design.accent, ...reveal(frame, 26) }}>♥</div>
+        <div style={{ fontSize: 46, letterSpacing: "0.12em", ...reveal(frame, 38) }}>{section.date}</div>
+      </Column>
     </Stage>
   );
 }

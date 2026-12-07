@@ -11,9 +11,10 @@ const section = z.discriminatedUnion("type", [
   z.object({ type: z.literal("intro"), title: z.string(), message: z.string(), hosts: z.string() }),
   z.object({ type: z.literal("calendar"), title: z.string(), month: z.string(), weekdays: z.array(z.string()), offset: z.number(), days: z.number(), today: z.number(), timeLabel: z.string() }),
   z.object({ type: z.literal("location"), title: z.string(), venue: z.string(), address: z.string(), photo: z.string().optional() }),
-  z.object({ type: z.literal("programme"), title: z.string(), rows: z.array(z.object({ time: z.string(), item: z.string() })) }),
-  z.object({ type: z.literal("details"), title: z.string(), note: z.string(), photo: z.string().optional() }),
+  z.object({ type: z.literal("programme"), title: z.string(), rows: z.array(z.object({ time: z.string(), item: z.string(), note: z.string().optional() })) }),
+  z.object({ type: z.literal("details"), title: z.string(), note: z.string(), photo: z.string().optional(), swatches: z.array(z.string()).optional() }),
   z.object({ type: z.literal("rsvp"), title: z.string(), note: z.string() }),
+  z.object({ type: z.literal("closing"), heading: z.string(), names: z.string(), date: z.string() }),
 ]);
 export type PageSection = z.infer<typeof section>;
 
@@ -24,6 +25,9 @@ export const pageSchema = z.object({
   dateLine: z.string(),
   time: z.string(),
   heroPhoto: z.string().optional(),
+  /** Шаблоны сайта с фото во весь экран: подпись поверх снимка, а не рядом (и вырезка из общего файла, если она есть). */
+  cover: z.boolean().optional(),
+  heroCrop: z.object({ width: z.number(), height: z.number(), x: z.number(), y: z.number(), w: z.number(), h: z.number() }).optional(),
   sections: z.array(section),
 });
 export type PageContent = z.infer<typeof pageSchema>;
