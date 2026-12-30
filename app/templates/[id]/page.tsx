@@ -211,7 +211,7 @@ export default function TemplatePreviewPage() {
               ) : template.style.pageLayout === "corporate" ? (
                 <div className="h-full w-full"><CorporateThumb name={template.canvas?.names || ""} theme={template.canvas?.copy?.["corp.theme"]} /></div>
               ) : template.style.pageLayout === "tushooNavy" ? (
-                <TushooNavyThumb name={invitation.names} falcon={template.id === "amir-falcon"} locale={locale} />
+                <TushooNavyThumb name={invitation.names} falcon={template.id === "amir-falcon"} burgundy={template.id === "tushoo-burgundy"} locale={locale} />
               ) : anniversary ? (
                 <div className={`${anniversaryCss.root} ${anniversaryCss[anniversary.key]} ${anniversaryCss.preview}`} aria-hidden="true">
                   <AnniversaryHero invitation={invitation} design={anniversary} locale={locale} preview eager />

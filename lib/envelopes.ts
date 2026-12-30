@@ -54,7 +54,7 @@ const pinterestVariants: Record<string, EnvelopeVariant> = {
   glam: "blackGold", blushParty: "blush", jentekCradle: "ethnoCream", tushooGarden: "sage",
 };
 const builtInVariants: Record<string, EnvelopeVariant> = {
-  "tushoo-ayat": "midnight", "corp-velvet": "burgundy", "corp-emerald": "forest",
+  "tushoo-ayat": "midnight", "tushoo-burgundy": "burgundy", "corp-velvet": "burgundy", "corp-emerald": "forest",
   "corp-winter": "midnight", "corp-noir": "blackGold", "corp-energy": "voltage", "corp-police": "patrol", "beshik-nur": "sage",
   "baxmal": "burgundy",
 };

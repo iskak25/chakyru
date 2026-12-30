@@ -1,0 +1,45 @@
+.art { display: block; width: 124px; height: 124px; flex: none; color: var(--gold, #dcbb7c); overflow: visible; }
+
+/* Одна сцена на весь блок: четыре эпизода по 2 с в цикле 8 с (смех → «Апа» → ползёт → идёт).
+   У каждого эпизода --d = смещение старта; все его анимации идут по тому же циклу и стоят в окне 0–25%. */
+.scene { animation: show 8s linear infinite both; animation-delay: var(--d); }
+@keyframes show { 0% { opacity: 0; } 1.5%, 23.5% { opacity: 1; } 25%, 100% { opacity: 0; } }
+
+/* 1 — смех: глазки моргают, улыбка расцветает, щёчки краснеют, вокруг искорки */
+.eyes { transform-origin: 0 7px; animation: blink 8s infinite both; animation-delay: var(--d); }
+.smile { transform-origin: 0 17px; animation: grin 8s ease-in-out infinite both; animation-delay: var(--d); }
+.cheek { animation: blush 8s ease-in-out infinite both; animation-delay: var(--d); }
+.spark { transform-box: fill-box; transform-origin: center; animation: twinkle 1.2s ease-in-out infinite; }
+.s2 { animation-delay: .6s; }
+@keyframes blink { 0%, 19%, 22%, 100% { transform: scaleY(1); } 20.5% { transform: scaleY(.1); } }
+@keyframes grin { 0% { transform: scaleY(.05); } 5%, 23% { transform: scaleY(1); } 25%, 100% { transform: scaleY(.05); } }
+@keyframes blush { 0% { opacity: 0; } 5%, 23% { opacity: .85; } 25%, 100% { opacity: 0; } }
+@keyframes twinkle { 0%, 100% { opacity: .2; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.15); } }
+
+/* 2 — «Апа»: ротик открывается, всплывает облачко и сердечко */
+.talk { transform-origin: 0 19px; animation: say 8s ease-in-out infinite both; animation-delay: var(--d); }
+.bubble { transform-box: fill-box; transform-origin: 20% 100%; animation: pop 8s ease-out infinite both; animation-delay: var(--d); }
+.heartUp { transform-box: fill-box; transform-origin: center; animation: float 8s ease-out infinite both; animation-delay: var(--d); }
+@keyframes say { 0%, 1% { transform: scaleY(.3); } 3% { transform: scaleY(1); } 5% { transform: scaleY(.35); } 7% { transform: scaleY(1); } 9% { transform: scaleY(.35); } 11% { transform: scaleY(1); } 13%, 100% { transform: scaleY(.3); } }
+@keyframes pop { 0%, 2% { opacity: 0; transform: scale(0); } 6% { opacity: 1; transform: scale(1.12); } 8%, 22% { opacity: 1; transform: scale(1); } 24.5%, 100% { opacity: 0; transform: scale(.6); } }
+@keyframes float { 0%, 9% { opacity: 0; transform: translateY(6px) scale(.4); } 12% { opacity: 1; transform: translateY(0) scale(1); } 22% { opacity: 1; transform: translateY(-5px) scale(1); } 25%, 100% { opacity: 0; transform: translateY(-9px) scale(1); } }
+
+/* 3 — ползёт, 4 — встаёт на ножки и идёт */
+.crawlMove { animation: crawlMove 8s linear infinite both; animation-delay: var(--d); }
+.walkMove { animation: walkMove 8s linear infinite both; animation-delay: var(--d); }
+@keyframes crawlMove { 0% { transform: translateX(-18px); } 23%, 100% { transform: translateX(12px); } }
+@keyframes walkMove { 0% { transform: translateX(-14px); } 23%, 100% { transform: translateX(14px); } }
+.limb { animation: step .65s ease-in-out infinite alternate; }
+.legA { --a: -14deg; }
+.legB { --a: 14deg; }
+.armA { --a: 9deg; animation-duration: .9s; }
+.armB { --a: -9deg; animation-duration: .9s; }
+.wobble { transform-origin: 24px 66px; animation: wobble 1.3s ease-in-out infinite alternate; }
+@keyframes step { from { transform: rotate(calc(var(--a) * -1)); } to { transform: rotate(var(--a)); } }
+@keyframes wobble { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene, .eyes, .smile, .cheek, .spark, .talk, .bubble, .heartUp, .limb, .wobble, .crawlMove, .walkMove { animation: none; }
+  .scene { opacity: 0; }
+  .sceneLast { opacity: 1; }
+}

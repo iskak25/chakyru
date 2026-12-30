@@ -15,10 +15,13 @@ import { RsvpForm } from "./RsvpForm";
 import { WishesCarousel } from "../WishesCarousel";
 import css from "./TushooNavy.module.css";
 import { FalconMountains } from "./FalconMountains";
+import { ProgramWave } from "./ProgramWave";
+import { StoryScene } from "./StoryArt";
 
 const FALCON_ART = "/images/templates/amir-falcon/hero.webp";
 const FALCON_SCENE = "/images/templates/amir-falcon/landscape.webp";
 const ART = "/images/templates/tushoo-ayat/hero.webp";
+const BURGUNDY_ART = "/images/templates/tushoo-burgundy/hero.webp";
 
 type TushooKit = Pick<LayoutKit, "invitation" | "onChange" | "labels" | "event" | "count" | "mapHref" | "mapQuery" | "venuePhoto" | "locale" | "variant" | "rsvp" | "setRsvp" | "rsvpName" | "setRsvpName" | "rsvpDone" | "setRsvpDone" | "onReload"> & {
   selected?: string | null;
@@ -47,7 +50,7 @@ export function TushooNavyInvite({ invitation, locale, labels, onChange, onReloa
     const timer = setInterval(update, 1000);
     return () => { clearTimeout(first); clearInterval(timer); };
   }, [target]);
-  if (compact && !onChange) return <TushooNavyThumb name={invitation.names} falcon={invitation.templateId === "amir-falcon"} locale={locale} />;
+  if (compact && !onChange) return <TushooNavyThumb name={invitation.names} falcon={invitation.templateId === "amir-falcon"} burgundy={invitation.templateId === "tushoo-burgundy"} locale={locale} />;
   const mapQuery = [invitation.venue, invitation.address, invitation.city].filter(Boolean).join(", ");
   const mapHref = /^https?:\/\//i.test(invitation.mapUrl || "") ? invitation.mapUrl! : `https://2gis.kg/search/${encodeURIComponent(mapQuery)}`;
   const musicLabel = locale === "ru" ? (playing ? "Выключить музыку" : "Включить музыку") : (playing ? "Музыканы өчүрүү" : "Музыканы күйгүзүү");
@@ -63,9 +66,9 @@ export function TushooNavyInvite({ invitation, locale, labels, onChange, onReloa
   </div>;
 }
 
-export function TushooNavyThumb({ name = "Аят", falcon = false, locale = "ru" }: { name?: string; falcon?: boolean; locale?: string }) {
-  return <div className={`${css.thumb} ${falcon ? css.falconThumb : ""}`}>
-    <img src={falcon ? FALCON_ART : ART} alt="" className={css.art} />
+export function TushooNavyThumb({ name = "Аят", falcon = false, burgundy = false, locale = "ru" }: { name?: string; falcon?: boolean; burgundy?: boolean; locale?: string }) {
+  return <div className={`${css.thumb} ${falcon ? css.falconThumb : ""} ${burgundy ? css.burgundyThumb : ""}`}>
+    <img src={falcon ? FALCON_ART : burgundy ? BURGUNDY_ART : ART} alt="" className={css.art} />
     <div className={css.thumbText}><span className="font-tra-script">{name}</span><p>{falcon ? "СҮННӨТ ТОЙ" : "ТУШОО ТОЙ"}</p></div>
   </div>;
 }
@@ -75,6 +78,7 @@ export function TushooNavyFamily({ kit }: { kit: TushooKit }) {
   const ru = kit.locale === "ru";
   const editing = !!onChange;
   const falcon = invitation.templateId === "amir-falcon";
+  const burgundy = invitation.templateId === "tushoo-burgundy";
   const title = falcon ? "Сүннөт той" : invitation.eventType === "birthday" ? (ru ? "День рождения" : "Туулган күн") : "Тушоо той";
   const tr = (a: string, b: string) => (ru ? a : b);
   const text = (id: string, fallback: string, className = "", field?: WeddingPartInfo["field"], label?: string) =>
@@ -101,12 +105,12 @@ export function TushooNavyFamily({ kit }: { kit: TushooKit }) {
   const wishes = [
     ["✦", "Ак бата", tr("Тёплые слова и благословение от родных и близких", "Жакындардан жылуу сөз жана ак бата")],
     ["♥", falcon ? tr("Расти счастливым", "Бактылуу чоңой") : "Тушоо кесүү", falcon ? tr("Будь смелым, как сокол, и сильным, как барс", "Шумкардай эр жүрөк, барстай күчтүү бол") : tr("Малыш сделает первые шаги — пусть дорога будет лёгкой", "Бөбөктүн алгачкы кадамы — жолу шыдыр болсун")],
-    ["❖", tr("Дресс-код", "Кийим стили"), falcon ? tr("Оттенки неба: синий, белый, серебристый", "Асман түстөрү: көк, ак, күмүш") : tr("Нежные оттенки: синий, молочный, золотой", "Назик түстөр: көк, ак, алтын")],
+    ["❖", tr("Дресс-код", "Кийим стили"), falcon ? tr("Оттенки неба: синий, белый, серебристый", "Асман түстөрү: көк, ак, күмүш") : burgundy ? tr("Глубокие оттенки: бордовый, молочный, золотой", "Терең түстөр: кызыл күрөң, ак, алтын") : tr("Нежные оттенки: синий, молочный, золотой", "Назик түстөр: көк, ак, алтын")],
   ];
-  return <div className={`${css.root} ${falcon ? css.falcon : ""}`}>
+  return <div className={`${css.root} ${falcon ? css.falcon : ""} ${burgundy ? css.burgundy : ""}`}>
     <WeddingEditor invitation={invitation} onChange={onChange} selected={selected} onSelect={onSelect} onPartsChange={onPartsChange} locale={kit.locale}>
       {block("hero", "Обложка", css.hero, <>
-        <WeddingPart id="photo-hero" label="Иллюстрация обложки" kind="image" slot="hero" fallback={falcon ? FALCON_ART : ART} className={css.art} style={{ position: "absolute", inset: 0 }} />
+        <WeddingPart id="photo-hero" label="Иллюстрация обложки" kind="image" slot="hero" fallback={falcon ? FALCON_ART : burgundy ? BURGUNDY_ART : ART} className={css.art} style={{ position: "absolute", inset: 0 }} />
         <div className={css.heroText}>
           {text("hero-overline", falcon ? tr("Наш сын · наша гордость", "Уулубуз · сыймыгыбыз") : tr("Маленькие шаги · большое счастье", "Кичинекей кадам · чоң бакыт"), css.eyebrow)}
           <WeddingPart id="names" label="Имя ребёнка" kind="text" field="names" fallback="Аят" className={`${css.name} font-tra-script`} />
@@ -131,9 +135,9 @@ export function TushooNavyFamily({ kit }: { kit: TushooKit }) {
           <CalendarGrid
             date={event}
             monthLabel={monthLabel(kit)}
-            cellClassName={falcon ? "text-[#29589e]" : "text-[#102e50]"}
+            cellClassName={falcon ? "text-[#29589e]" : burgundy ? "text-[#5c1426]" : "text-[#102e50]"}
             headClassName="text-[#8b6938]"
-            highlightClassName={`${falcon ? "bg-[#29589e]" : "bg-[#102e50]"} text-[#e6c991] ring-2 ring-[#bd9455] ring-offset-2 ring-offset-[#fff9ef]`}
+            highlightClassName={`${falcon ? "bg-[#29589e]" : burgundy ? "bg-[#5c1426]" : "bg-[#102e50]"} text-[#e6c991] ring-2 ring-[#bd9455] ring-offset-2 ring-offset-[#fff9ef]`}
           />
           <p className={css.calendarTime}>♥ {invitation.time || "15:00"}</p>
         </WeddingPart>
@@ -164,18 +168,23 @@ export function TushooNavyFamily({ kit }: { kit: TushooKit }) {
         <KyalRule className={css.rule} />
         <div className={css.story}>{story.map(([head, note], i) => <div key={i} className={css.storyItem}>
           <span className={css.storyDot} aria-hidden="true">{i + 1}</span>
-          <div>{text(`story-${i}-title`, head, css.storyHead)}{text(`story-${i}-text`, note, css.storyText)}</div>
-        </div>)}</div>
+          <div className={css.storyBody}>{text(`story-${i}-title`, head, css.storyHead)}{text(`story-${i}-text`, note, css.storyText)}</div>
+        </div>)}
+          {burgundy ? <div className={css.storyScene}><StoryScene /></div> : null}
+        </div>
       </>)}
 
       {block("program", "Программа дня", css.section, <>
         {text("program-overline", tr("Счастливые моменты", "Бактылуу көз ирмемдер"), css.eyebrow)}
         {text("program-title", labels.program, css.heading)}
-        <div className={css.program}>{steps.map(([time, note], i) => <div key={i} className={css.programRow}>
+        {burgundy ? <ProgramWave rows={steps.map(([time, note], i) => ({
+          time: text(`p${i + 1}t`, time, "", undefined, `Время ${i + 1}`),
+          note: text(`p${i + 1}`, note, "", undefined, `Пункт программы ${i + 1}`),
+        }))} /> : <div className={css.program}>{steps.map(([time, note], i) => <div key={i} className={css.programRow}>
           {text(`p${i + 1}t`, time, css.programTime, undefined, `Время ${i + 1}`)}
           <span className={css.star} aria-hidden="true">✦</span>
           {text(`p${i + 1}`, note, "", undefined, `Пункт программы ${i + 1}`)}
-        </div>)}</div>
+        </div>)}</div>}
       </>)}
 
       {block("wishes", "Пожелания", css.section, <>
@@ -209,7 +218,7 @@ export function TushooNavyFamily({ kit }: { kit: TushooKit }) {
         {text("rsvp-overline", tr("Будем ждать вас", "Сиздерди күтөбүз"), css.eyebrow)}
         {text("rsvp-title", tr("Вы придёте?", "Келесизби?"), css.heading)}
         {text("rsvp-hint", labels.rsvpHint, css.message)}
-        <WeddingPart id="rsvp-form" label="Форма ответа" kind="widget" className={css.rsvp}><RsvpForm kit={kit} tone="tushooNavy" /></WeddingPart>
+        <WeddingPart id="rsvp-form" label="Форма ответа" kind="widget" className={css.rsvp}><RsvpForm kit={kit} tone={burgundy ? "noir" : "tushooNavy"} /></WeddingPart>
       </>)}
 
       {(editing || (invitation.wishes || []).some(w => !w.hidden)) ? block("guest-wishes", "Пожелания гостей", css.section, <>
