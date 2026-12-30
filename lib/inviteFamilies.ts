@@ -4,6 +4,7 @@ export type InviteFamily = (typeof INVITE_FAMILIES)[number];
 
 const FAMILY_BY_TEMPLATE: Record<string, InviteFamily> = {
   "tushoo-ayat": "tushooNavy",
+  "tushoo-burgundy": "tushooNavy",
   "corp-velvet": "corporate",
   "corp-emerald": "corporate",
   "corp-winter": "corporate",

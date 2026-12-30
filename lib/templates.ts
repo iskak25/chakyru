@@ -77,6 +77,24 @@ const seedTemplates: InvitationTemplate[] = [
     },
   },
   {
+    id: "tushoo-burgundy",
+    name: { ky: "Тушоо той — Бургунди", ru: "Тушоо той — Бургунди" },
+    designer: "Chakyru Studio",
+    format: "site3d",
+    priceSom: 990,
+    eventTypes: ["tushoo", "birthday"],
+    featured: true,
+    envelope: { enabled: true, variant: "burgundy" },
+    style: style("#5c1426", "#fbf2e2", "#bd9455", "#5c1426", "#7a5a48", {
+      overlay: "#5c1426", pageBg: "#fbf2e2", pageLayout: "tushooNavy",
+    }),
+    canvas: {
+      names: "Аят", date: "2026-11-08", time: "15:00", message: "",
+      coverImage: "", musicUrl: "", layout: {}, extras: [], blockColors: {}, copy: {},
+      gallery: { hero: "/images/templates/tushoo-burgundy/hero.webp" },
+    },
+  },
+  {
     id: "corp-velvet",
     name: { ky: "Жаңы жыл — Кызыл бархыт", ru: "Новый год — Красный бархат" },
     designer: "Chakyru Studio",

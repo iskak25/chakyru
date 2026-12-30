@@ -37,6 +37,7 @@
 .storyItem { position: relative; display: flex; gap: 16px; align-items: flex-start; padding: 12px 0; }
 .storyDot { z-index: 1; display: flex; width: 35px; height: 35px; flex: none; align-items: center; justify-content: center; border-radius: 50%; background: #102e50; color: #e6c991; font-family: Georgia, serif; font-size: 15px; }
 .storyHead { display: block; font-family: Georgia, serif; font-size: 18px; font-weight: 400; }
+.storyBody { min-width: 0; flex: 1; }
 .storyText { margin-top: 3px; font-size: 13px; line-height: 1.7; }
 .wishes { display: grid; gap: 14px; margin-top: 8px; }
 .wish { padding: 20px 18px; border: 1px solid #bd945555; border-radius: 4px 40px 4px 40px; background: #fff9ef; }
@@ -90,3 +91,36 @@
   .digits strong { font-size:26px; }
   .heroText { padding-top:24%; }
 }
+
+/* Бургунди: глубокий бордовый фон, золотая фольга, кремовая «бумага» для карточек */
+.burgundy { --gold: #dcbb7c; --gold-deep: #b98f4a; --paper: #f6ead3; --wine: #5c1426; --wave-ink: #dcbb7c; --wave-bg: #4a0f1e; --wave-note: #f6ead3;
+  background: #5c1426; color: #f6ead3; }
+.burgundy .section { background: radial-gradient(ellipse at 50% 0, #7a22391f, transparent 70%); }
+.burgundy .eyebrow { color: var(--gold-deep); }
+.burgundy .heading, .burgundy .name, .burgundy .footerName, .burgundy .venueName { color: var(--gold); }
+.burgundy .message, .burgundy .hosts { color: #f1e2c6; }
+.burgundy .rule, .burgundy .heart, .burgundy .star { color: var(--gold); }
+.burgundy .story::before { border-color: var(--gold-deep); }
+.burgundy .storyDot { background: var(--gold); color: var(--wine); }
+.burgundy .storyHead, .burgundy .wishHead { color: var(--gold); }
+.burgundy .countdown { background: #3f0b19; color: var(--paper); border-block: 1px solid var(--gold-deep); }
+.burgundy .digits strong, .burgundy .countdown .eyebrow { color: var(--gold); }
+.burgundy .digits div { border-color: #dcbb7c66; }
+.burgundy .mapButton { background: var(--gold); color: var(--wine); }
+.burgundy .mountains { color: var(--gold-deep); }
+/* карточки-«бумага» с золотой каймой */
+.burgundy .calendar, .burgundy .wish, .burgundy .venue, .burgundy .rsvp, .burgundy .guestWishes { background: var(--paper); color: var(--wine); border: 1px solid var(--gold-deep); box-shadow: 0 0 0 4px #5c1426, 0 0 0 5px #dcbb7c88, 0 14px 32px #2a06104d; }
+.burgundy .rsvp, .burgundy .guestWishes { padding: 20px 16px; border-radius: 4px; }
+.burgundy .venue { margin: 0 20px; }
+.burgundy .venue .heading, .burgundy .venue .venueName, .burgundy .wish .wishHead { color: var(--wine); }
+.burgundy .venue .eyebrow, .burgundy .calendarTime, .burgundy .wish .wishText { color: #7a5a3a; }
+.burgundy .venue .message { color: var(--wine); }
+.burgundy .venue .rule { color: var(--gold-deep); }
+.burgundy .guestWishes button:first-child { background: #fffaf0; border-color: #b98f4a66; }
+.burgundy .hero { color: var(--wine); }
+.burgundy .hero .name { color: var(--wine); }
+.burgundy .hero .eyebrow { color: #8a5a3c; }
+.burgundy .hero .heart { color: var(--gold-deep); }
+.burgundyThumb .thumbText { color: #5c1426; }
+.burgundy .storyItem { align-items: center; gap: 12px; padding: 18px 126px 18px 0; }
+.storyScene { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
